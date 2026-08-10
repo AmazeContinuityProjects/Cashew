@@ -44,20 +44,44 @@ bool allowDangerousDebugFlags = kDebugMode;
 void main() async {
   captureLogs(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    } catch (e) {
+      // Firebase options are only configured for web/android/iOS
+      // (see firebase_options.dart), so desktop builds would crash here.
+      // Sync/backup features catch their own Firebase errors, so the app
+      // still boots and works locally on desktop.
+      print("Could not initialize Firebase: " + e.toString());
+    }
     await EasyLocalization.ensureInitialized();
     sharedPreferences = await SharedPreferences.getInstance();
     database = await constructDb('db');
-    notificationPayload = await initializeNotifications();
+    try {
+      notificationPayload = await initializeNotifications();
+    } catch (e) {
+      // flutter_local_notifications has no Windows/desktop implementation,
+      // so the channel call throws on desktop. Notifications aren't
+      // available there — keep booting.
+      print("Could not initialize notifications: " + e.toString());
+    }
     entireAppLoaded = false;
     await loadCurrencyJSON();
     await loadLanguageNamesJSON();
     await initializeSettings();
     tz.initializeTimeZones();
-    final String? locationName = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(locationName ?? "America/New_York"));
+    try {
+      final String? locationName = await FlutterTimezone.getLocalTimezone();
+      if (locationName != null && locationName.isNotEmpty) {
+        tz.setLocalLocation(resolveIanaTimeZone(locationName));
+      }
+    } catch (e) {
+      // FlutterTimezone is unsupported (or returns non-IANA names like
+      // "W. Europe Standard Time" on Windows) on some platforms — don't let
+      // it prevent the app from starting.
+      print("Could not load local timezone: " + e.toString());
+    }
     iconObjects.sort((a, b) => (a.mostLikelyCategoryName ?? a.icon)
         .compareTo((b.mostLikelyCategoryName ?? b.icon)));
     setHighRefreshRate();
@@ -175,5 +199,68 @@ class App extends StatelessWidget {
       },
       // ),
     );
+  }
+}
+
+// Windows returns non-IANA names (e.g. "W. Europe Standard Time") from
+// FlutterTimezone.getLocalTimezone(); tz.getLocation throws on those, so map
+// the most common ones before falling back to UTC.
+const Map<String, String> _windowsTimeZoneMap = {
+  "UTC": "UTC",
+  "GMT Standard Time": "Europe/London",
+  "Greenwich Standard Time": "Atlantic/Reykjavik",
+  "W. Europe Standard Time": "Europe/Berlin",
+  "Central Europe Standard Time": "Europe/Budapest",
+  "Romance Standard Time": "Europe/Paris",
+  "E. Europe Standard Time": "Europe/Chisinau",
+  "FLE Standard Time": "Europe/Kiev",
+  "Russian Standard Time": "Europe/Moscow",
+  "Turkey Standard Time": "Europe/Istanbul",
+  "Israel Standard Time": "Asia/Jerusalem",
+  "Arabian Standard Time": "Asia/Dubai",
+  "Iran Standard Time": "Asia/Tehran",
+  "India Standard Time": "Asia/Kolkata",
+  "China Standard Time": "Asia/Shanghai",
+  "Tokyo Standard Time": "Asia/Tokyo",
+  "Korea Standard Time": "Asia/Seoul",
+  "Singapore Standard Time": "Asia/Singapore",
+  "AUS Eastern Standard Time": "Australia/Sydney",
+  "Cen. Australia Standard Time": "Australia/Adelaide",
+  "W. Australia Standard Time": "Australia/Perth",
+  "Tasmania Standard Time": "Australia/Hobart",
+  "New Zealand Standard Time": "Pacific/Auckland",
+  "Hawaiian Standard Time": "Pacific/Honolulu",
+  "Alaskan Standard Time": "America/Anchorage",
+  "Pacific Standard Time": "America/Los_Angeles",
+  "Mountain Standard Time": "America/Denver",
+  "Central Standard Time": "America/Chicago",
+  "Eastern Standard Time": "America/New_York",
+  "Atlantic Standard Time": "America/Halifax",
+  "US Eastern Standard Time": "America/Indianapolis",
+  "US Mountain Standard Time": "America/Phoenix",
+  "Canada Central Standard Time": "America/Regina",
+  "Mexico Standard Time": "America/Mexico_City",
+  "SA Pacific Standard Time": "America/Bogota",
+  "Argentina Standard Time": "America/Argentina/Buenos_Aires",
+  "E. South America Standard Time": "America/Sao_Paulo",
+  "Central Brazilian Standard Time": "America/Cuiaba",
+  "Central Asia Standard Time": "Asia/Almaty",
+  "SE Asia Standard Time": "Asia/Bangkok",
+  "West Pacific Standard Time": "Pacific/Port_Moresby",
+  "Fiji Standard Time": "Pacific/Fiji",
+  "Samoa Standard Time": "Pacific/Apia",
+};
+
+tz.Location resolveIanaTimeZone(String name) {
+  try {
+    return tz.getLocation(name);
+  } catch (_) {
+    String? mapped = _windowsTimeZoneMap[name];
+    if (mapped != null) {
+      try {
+        return tz.getLocation(mapped);
+      } catch (_) {}
+    }
+    return tz.getLocation("UTC");
   }
 }

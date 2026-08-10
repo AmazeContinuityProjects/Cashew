@@ -1627,13 +1627,15 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                       label: "duplicate".tr(),
                                       onTap: () async {
                                         bool result = await addTransaction();
-                                        if (result) popRoute(context);
+                                        if (!result) return;
+                                        popRoute(context);
                                         duplicateTransaction(context,
                                             widget.transaction!.transactionPk);
                                       },
                                       onLongPress: () async {
                                         bool result = await addTransaction();
-                                        if (result) popRoute(context);
+                                        if (!result) return;
+                                        popRoute(context);
                                         duplicateTransaction(context,
                                             widget.transaction!.transactionPk,
                                             useCurrentDate: true);

@@ -42,11 +42,15 @@ class BillSplitterItem {
     this.cost,
     this.userAmounts, {
     this.evenSplit = true,
-  });
+    String? uuidOverride,
+  }) : id = uuidOverride ?? uuid.v4();
   String name;
   double cost;
   bool evenSplit;
   List<SplitPerson> userAmounts;
+  // Stable identity so list rows keep their widget state across rebuilds.
+  // Not serialized - see toJson.
+  final String id;
 
   // Convert a BillSplitterItem object to a JSON Map
   Map<String, dynamic> toJson() {
@@ -76,9 +80,13 @@ class SplitPerson {
   SplitPerson(
     this.name, {
     this.percent,
-  });
+    String? uuidOverride,
+  }) : id = uuidOverride ?? uuid.v4();
   double? percent;
   String name;
+  // Stable identity so list rows keep their widget state across rebuilds.
+  // Not serialized - see toJson.
+  final String id;
 
   // Convert a SplitPerson object to a JSON Map
   Map<String, dynamic> toJson() {
@@ -617,7 +625,7 @@ class BillSplitterItemEntry extends StatelessWidget {
                 return (await deleteBillSplitterItem(billSplitterItem)) ==
                     DeletePopupAction.Delete;
               },
-              key: ValueKey(uuid.v4()),
+              key: ValueKey(billSplitterItem.id),
               canDelete: getPlatform() == PlatformOS.isIOS ? true : false,
               accentColor: errorColor,
               openPage: AddBillItemPage(
@@ -847,6 +855,7 @@ class _AddBillItemPageState extends State<AddBillItemPage> {
           widget.billSplitterItem!.cost,
           widget.billSplitterItem!.userAmounts,
           evenSplit: widget.billSplitterItem!.evenSplit,
+          uuidOverride: widget.billSplitterItem!.id,
         )
       : BillSplitterItem(
           "",
@@ -1242,7 +1251,7 @@ class _PeoplePageState extends State<PeoplePage> {
             : SizedBox.shrink(),
         for (int i = 0; i < widget.splitPersons.length; i++)
           EditRowEntry(
-            key: ValueKey(uuid.v4()),
+            key: ValueKey(widget.splitPersons[i].id),
             onDelete: () async {
               bool result =
                   (await widget.deletePerson(widget.splitPersons[i])) ==

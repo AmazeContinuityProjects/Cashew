@@ -1132,13 +1132,6 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
   Future<void> transferBalance() async {
     AllWallets allWallets = Provider.of<AllWallets>(context, listen: false);
 
-    // Convert the entered amount to the primary currency, then create transactions
-    if (walletForCurrency != null) {
-      enteredAmount = enteredAmount *
-          amountRatioToPrimaryCurrencyGivenPk(
-              allWallets, walletForCurrency!.walletPk);
-    }
-
     TransactionWallet walletFrom = this.walletFrom ??
         Provider.of<AllWallets>(context, listen: false)
             .indexedByPk[appStateSettings["selectedWalletPk"]]!;
@@ -1154,6 +1147,16 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
         });
       }
       return;
+    }
+
+    // Convert the entered amount to the primary currency, then create
+    // transactions. This must happen after the target wallet is picked —
+    // otherwise the amount is converted on every tap and the transfer ends
+    // up multiplied by the rate twice.
+    if (walletForCurrency != null) {
+      enteredAmount = enteredAmount *
+          amountRatioToPrimaryCurrencyGivenPk(
+              allWallets, walletForCurrency!.walletPk);
     }
 
     if (walletFrom.walletPk == walletTo?.walletPk) {

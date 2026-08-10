@@ -28,12 +28,14 @@ Future<bool> getExchangeRates() async {
     print("Error getting currency rates: " + e.toString());
     return false;
   }
-  // print(cachedCurrencyExchange);
+  // Always notify the UI after a successful fetch: exchange rates are a
+  // global, cross-page value, so every money display must re-read them.
+  // (Previously this only rebroadcast when the cache was empty, leaving
+  // stale 1:1 rates silently displayed after a refresh.)
   updateSettings(
     "cachedCurrencyExchange",
     cachedCurrencyExchange,
-    updateGlobalState:
-        appStateSettings["cachedCurrencyExchange"].keys.length <= 0,
+    updateGlobalState: true,
   );
   return true;
 }

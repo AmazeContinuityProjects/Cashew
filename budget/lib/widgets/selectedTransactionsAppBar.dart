@@ -925,7 +925,21 @@ Future duplicateTransaction(
   bool useCurrentDate = false,
   double? customAmount,
 }) async {
-  Transaction transaction = await database.getTransactionFromPk(transactionPk);
+  Transaction transaction;
+  try {
+    transaction = await database.getTransactionFromPk(transactionPk);
+  } catch (e) {
+    // The row may have been replaced under a new pk (e.g. a shared-budget
+    // edit re-inserts the transaction) after the caller read this pk.
+    openSnackbar(
+      SnackbarMessage(
+        icon: Icons.error_outline_rounded,
+        title: "an-error-occured".tr(),
+        description: "transaction-no-longer-available".tr(),
+      ),
+    );
+    return;
+  }
   if (useCurrentDate) {
     transaction = transaction.copyWith(dateCreated: DateTime.now());
   }

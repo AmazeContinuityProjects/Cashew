@@ -36,14 +36,11 @@ Future createNewSubscriptionTransaction(
       } else if (transaction.reoccurrence == BudgetReoccurence.daily) {
         dayOffset = transaction.periodLength ?? 0;
       }
-      DateTime newDate = DateTime(
-        transaction.dateCreated.year + yearOffset,
-        transaction.dateCreated.month + monthOffset,
-        transaction.dateCreated.day + dayOffset,
-        transaction.dateCreated.hour,
-        transaction.dateCreated.minute,
-        transaction.dateCreated.second,
-        transaction.dateCreated.millisecond,
+      DateTime newDate = addRecurrencePeriod(
+        transaction.dateCreated,
+        yearOffset: yearOffset,
+        monthOffset: monthOffset,
+        dayOffset: dayOffset,
       );
 
       // After end date
@@ -169,14 +166,11 @@ int? countTransactionOccurrences({
   while (!endDate.isBefore(currentDate)) {
     occurrenceCount++;
 
-    currentDate = DateTime(
-      currentDate.year + yearOffset,
-      currentDate.month + monthOffset,
-      currentDate.day + dayOffset,
-      currentDate.hour,
-      currentDate.minute,
-      currentDate.second,
-      currentDate.millisecond,
+    currentDate = addRecurrencePeriod(
+      currentDate,
+      yearOffset: yearOffset,
+      monthOffset: monthOffset,
+      dayOffset: dayOffset,
     );
 
     if (endDate.isBefore(currentDate)) {
@@ -187,6 +181,47 @@ int? countTransactionOccurrences({
   }
 
   return occurrenceCount;
+}
+
+// Advances a recurring transaction's date by its period without overflowing
+// the calendar. Dart's DateTime normalizes overflow, so Jan 31 + 1 month
+// would land on Mar 2/3 instead of the last day of Feb. When the period is
+// measured in months/years we clamp the day to the target month's length;
+// when the period is a fixed day step (weekly/daily) overflow is intentional
+// and kept.
+DateTime addRecurrencePeriod(
+  DateTime date, {
+  required int yearOffset,
+  required int monthOffset,
+  required int dayOffset,
+}) {
+  if (monthOffset != 0 || yearOffset != 0) {
+    int month = date.month + monthOffset;
+    int year = date.year + yearOffset + ((month - 1) ~/ 12);
+    month = ((month - 1) % 12) + 1;
+    int daysInTargetMonth = DateTime(year, month + 1, 0).day;
+    int day = date.day > daysInTargetMonth ? daysInTargetMonth : date.day;
+    return DateTime(
+      year,
+      month,
+      day,
+      date.hour,
+      date.minute,
+      date.second,
+      date.millisecond,
+      date.microsecond,
+    );
+  }
+  return DateTime(
+    date.year,
+    date.month,
+    date.day + dayOffset,
+    date.hour,
+    date.minute,
+    date.second,
+    date.millisecond,
+    date.microsecond,
+  );
 }
 
 // We create a predictable key when a new repeat transaction is made
