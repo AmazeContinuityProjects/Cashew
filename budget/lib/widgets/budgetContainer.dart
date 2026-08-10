@@ -13,7 +13,9 @@ import 'package:budget/widgets/button.dart';
 import 'package:budget/widgets/countNumber.dart';
 import 'package:budget/widgets/fadeIn.dart';
 import 'package:budget/widgets/openContainerNavigation.dart';
+import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openPopup.dart';
+import 'package:budget/widgets/framework/popupFramework.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:budget/widgets/util/widgetSize.dart';
@@ -957,11 +959,12 @@ class _AnimatedProgressState extends State<AnimatedProgress> {
 }
 
 class TodayIndicator extends StatefulWidget {
-  TodayIndicator({Key? key, required this.percent, this.large = false})
+  TodayIndicator({Key? key, required this.percent, this.large = false, this.budget})
       : super(key: key);
 
   final double percent;
   final bool large;
+  final Budget? budget;
 
   @override
   State<TodayIndicator> createState() => _TodayIndicatorState();
@@ -1046,14 +1049,32 @@ class _TodayIndicatorState extends State<TodayIndicator> {
                           padding: EdgeInsetsDirectional.only(
                               top: 3, end: 5, start: 5, bottom: 3),
                           child: MediaQuery(
-                            child: TextFont(
-                              textAlign: TextAlign.center,
-                              text: "today".tr(),
-                              fontSize: widget.large ? 10 : 9,
-                              textColor: getColor(context, "white"),
-                            ),
                             data: MediaQuery.of(context)
                                 .copyWith(textScaleFactor: 1.0),
+                            child: Tappable(
+                              onTap: widget.budget != null
+                                  ? () {
+                                      showPeriodInfoPopup(context, widget.budget!);
+                                    }
+                                  : null,
+                              color: Colors.transparent,
+                              customBorderRadius:
+                                  BorderRadius.circular(6),
+                              child: Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                    top: 3, end: 5, start: 5, bottom: 3),
+                                child: MediaQuery(
+                                  child: TextFont(
+                                    textAlign: TextAlign.center,
+                                    text: "today".tr(),
+                                    fontSize: widget.large ? 10 : 9,
+                                    textColor: getColor(context, "white"),
+                                  ),
+                                  data: MediaQuery.of(context)
+                                      .copyWith(textScaleFactor: 1.0),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -1098,6 +1119,68 @@ class _TodayIndicatorState extends State<TodayIndicator> {
       ],
     );
   }
+}
+
+void showPeriodInfoPopup(BuildContext context, Budget budget) {
+  DateTimeRange budgetRange = getBudgetDate(budget, DateTime.now());
+  DateTime now = DateTime.now();
+  int daysRemaining = budgetRange.end.difference(now).inDays + 1;
+  String periodText = getWordedDateShortMore(budgetRange.start, includeYear: budget.reoccurrence == BudgetReoccurence.yearly) +
+      " \u2013 " +
+      getWordedDateShortMore(budgetRange.end, includeYear: budget.reoccurrence == BudgetReoccurence.yearly);
+
+  openBottomSheet(
+    context,
+    PopupFramework(
+      title: "budget-period-info".tr(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: 8),
+            child: TextFont(
+              text: periodText,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Divider(),
+          ListTile(
+            leading: Icon(Icons.calendar_today, color: Theme.of(context).colorScheme.primary),
+            title: TextFont(text: "period".tr()),
+            subtitle: TextFont(text: periodText, fontSize: 14),
+          ),
+          ListTile(
+            leading: Icon(Icons.event, color: Theme.of(context).colorScheme.primary),
+            title: TextFont(text: "days-remaining".tr()),
+            subtitle: TextFont(
+              text: daysRemaining > 0
+                  ? "$daysRemaining ${"days".tr()}"
+                  : "period-ended".tr(),
+              fontSize: 14,
+            ),
+          ),
+          ListTile(
+            leading: Icon(Icons.refresh, color: Theme.of(context).colorScheme.primary),
+            title: TextFont(text: "reoccurrence".tr()),
+            subtitle: TextFont(
+              text: budget.reoccurrence.toString().split('.').last.tr(),
+              fontSize: 14,
+            ),
+          ),
+          SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: () => popRoute(context),
+              child: TextFont(text: "close".tr()),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class BudgetSpender {

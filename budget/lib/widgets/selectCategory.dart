@@ -283,6 +283,9 @@ class _SelectCategoryState extends State<SelectCategory> {
           double size = getWidthBottomSheet(context) <= 400
               ? (getWidthBottomSheet(context) - 20) / 4 - 50
               : 45;
+          // Scale icon size based on system text scale factor (screen zoom)
+          final double textScale = MediaQuery.textScalerOf(context).scale(1.0);
+          size = (size * textScale.clamp(0.85, 1.3)).roundToDouble();
           // print(size);
           // print(snapshot.data);
           // print(size);
