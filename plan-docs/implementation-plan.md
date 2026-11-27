@@ -32,9 +32,10 @@
 ## Phase 1 — Quick Wins & High-Value Polish (No Schema Migration)
 
 > [!NOTE]
-> **Batch 1 & Batch 2 Complete & Verified (`#54`, `#55`, `#62`, `#63`):**
+> **Batches 1, 2 & 3 Complete & Verified (`#54`, `#55`, `#62`, `#63`, `#70`, `#71`):**
 > - **Batch 1:** Issues `#41`, `#42`, `#43`, `#44`, `#45`, `#46`, `#47`, `#49` verified with 17/17 tests passing (`phase1_quick_wins_test.dart`).
 > - **Batch 2:** Issues `#50`, `#51`, `#52`, `#53`, `#54`, `#55`, `#56`, `#57`, `#58` verified with 40/40 tests passing (`phase1_batch2_test.dart`).
+> - **Batch 3:** Issues `#59`, `#60`, `#61`, `#62`, `#30`, `#31`, `#32`, `#33` verified with 51/51 tests passing (`phase1_batch3_test.dart`).
 
 1. **6.6.0 / 6.5.0 Quick Fixes:**
    - [x] Changelog major/minor-only filtering (`showChangelog.dart:2452-2593`) — **Issue #41**
@@ -47,7 +48,7 @@
    - [x] Long-term loan 100% check mark (`ObjectivePercentTag` `showObjectivePercentageCheck`) — **Issue #49**
    - [x] Subcategory selection in `TransferBalancePopup` / `CorrectBalancePopup` (`addWalletPage.dart`) + resulting account amount display — **Issue #50**
    - [x] `Button` bottom corner radius & tertiary color options (`button.dart:131-134`) — **Issue #51**
-   - [ ] All Spending filter auto-apply (`walletDetailsPage.dart:155-165`)
+   - [x] All Spending filter auto-apply (`walletDetailsPage.dart:155-165`) — **Issue #62**
 2. **6.0.0 Quick Settings & Search:**
    - [x] Date format setting (`dateFormat`) & date selector type (`dateSelectorType`) — **Issue #52**
    - [x] Automatic decimal placement (`autoDecimal`) — **Issue #53**
@@ -56,15 +57,14 @@
    - [x] Animated budget container setting (`animatedBudget`) — **Issue #56**
    - [x] Display transaction time in entry setting (`showTransactionTime`) — **Issue #57**
    - [x] Use subcategory icon instead of primary setting (`subcategoryIcon`) — **Issue #58**
-   - [ ] Search `and`/`&&`/`or`/`||` operators (`transactionFilters.dart`)
-   - [ ] Sort transactions in Search & monthly list (`transactionsSearchPage.dart`, `transactionsListPage.dart`)
-   - [ ] Heatmap long-press -> All Spending (`homePageHeatmap.dart`)
-   - Date format setting, date selector type setting, automatic decimal placement, font scale, left-handed access, animated budget container toggle, display transaction time toggle, subcategory icon toggle.
-   - Search `and`/`&&`/`or`/`||` operators (`transactionFilters.dart`), sort transactions in Search & monthly list (`transactionsSearchPage.dart`, `transactionsListPage.dart`).
-   - Heatmap long-press -> All Spending (`homePageHeatmap.dart`).
+   - [x] Search `and`/`&&`/`or`/`||` operators (`transactionFilters.dart`) — **Issue #59**
+   - [x] Sort transactions in Search & monthly list (`transactionsSearchPage.dart`, `transactionsListPage.dart`) — **Issue #60**
+   - [x] Heatmap long-press -> All Spending (`homePageHeatmap.dart`) — **Issue #61**
 3. **Desktop Ergonomics (`plan-docs/windows-runner-plan.md`):**
-   - Native save dialog via `file_selector` in `saveFile.dart`.
-   - Update Windows runner title to `Cashew` (`main.cpp`) and enforce minimum window size.
+   - [x] Native save dialog via `file_selector` in `saveFile.dart` — **Issue #30**
+   - [x] Hide or disable unsupported notification settings on desktop — **Issue #31**
+   - [x] Update Windows runner title to `Cashew` (`main.cpp`, `Runner.rc`) — **Issue #32**
+   - [x] Enforce minimum window size (400x500) via `WM_GETMINMAXINFO` — **Issue #33**
 
 ---
 

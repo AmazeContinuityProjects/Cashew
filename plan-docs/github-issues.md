@@ -2,14 +2,14 @@
 
 **Repository:** `AmazeContinuityProjects/Cashew`  
 **GitHub Project:** [Cashew Clean-Room Roadmap](https://github.com/orgs/AmazeContinuityProjects/projects/3)  
-**Total Issues:** 175 (**Open:** 131, **Closed:** 44)
+**Total Issues:** 175 (**Open:** 128, **Closed:** 47)
 
 ## Milestones (Phases 0–4)
 
 | Milestone | Open | Closed | Total | URL |
 |---|---:|---:|---:|---|
 | Phase 0: Unblock Build & Critical Correctness | 1 | 10 | 11 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/1](https://github.com/AmazeContinuityProjects/Cashew/milestone/1) |
-| Phase 1: Quick Wins & Desktop Ergonomics | 52 | 21 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
+| Phase 1: Quick Wins & Desktop Ergonomics | 49 | 24 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
 | Phase 2: Medium Features & Schema Migrations | 40 | 10 | 50 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/3](https://github.com/AmazeContinuityProjects/Cashew/milestone/3) |
 | Phase 3: Large Features, Performance & Architecture | 32 | 1 | 33 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/4](https://github.com/AmazeContinuityProjects/Cashew/milestone/4) |
 | Phase 4: Platform-Scoped & Blocked Items | 6 | 2 | 8 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/5](https://github.com/AmazeContinuityProjects/Cashew/milestone/5) |
@@ -47,9 +47,9 @@
 | #27 | OPEN | Phase 3 | [Tier 2] Move Drift SQL reads to background executor and add missing indexes | `phase-3`, `performance`, `database`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/27](https://github.com/AmazeContinuityProjects/Cashew/issues/27) |
 | #28 | OPEN | Phase 3 | [Tier 2] Replace PieChart 70ms setState stagger loop with single AnimationController | `phase-3`, `performance`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/28](https://github.com/AmazeContinuityProjects/Cashew/issues/28) |
 | #29 | OPEN | Phase 3 | [Tier 2] Add RepaintBoundary, const constructors, and shouldRepaint guards to charts and rows | `phase-3`, `performance`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/29](https://github.com/AmazeContinuityProjects/Cashew/issues/29) |
-| #30 | OPEN | Phase 1 | [Tier 3 / Windows] Implement native save dialog via file_selector in saveFile.dart | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/30](https://github.com/AmazeContinuityProjects/Cashew/issues/30) |
-| #31 | OPEN | Phase 1 | [Tier 3 / Windows] Hide or disable unsupported notification permission prompts on desktop | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/31](https://github.com/AmazeContinuityProjects/Cashew/issues/31) |
-| #32 | OPEN | Phase 1 | [Windows] Update Windows runner window title to Cashew and verify Runner.rc metadata | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/32](https://github.com/AmazeContinuityProjects/Cashew/issues/32) |
+| #30 | CLOSED | Phase 1 | [Tier 3 / Windows] Implement native save dialog via file_selector in saveFile.dart | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/30](https://github.com/AmazeContinuityProjects/Cashew/issues/30) |
+| #31 | CLOSED | Phase 1 | [Tier 3 / Windows] Hide or disable unsupported notification permission prompts on desktop | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/31](https://github.com/AmazeContinuityProjects/Cashew/issues/31) |
+| #32 | CLOSED | Phase 1 | [Windows] Update Windows runner window title to Cashew and verify Runner.rc metadata | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/32](https://github.com/AmazeContinuityProjects/Cashew/issues/32) |
 | #33 | OPEN | Phase 1 | [Windows] Enforce minimum window size via WM_GETMINMAXINFO in Windows runner | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/33](https://github.com/AmazeContinuityProjects/Cashew/issues/33) |
 | #34 | OPEN | Phase 2 | [Windows] Support single-instance WM_COPYDATA / protocol forwarding for app_links | `phase-2`, `windows`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/34](https://github.com/AmazeContinuityProjects/Cashew/issues/34) |
 | #35 | OPEN | Phase 1 | [Windows] Handle WM_SETTINGCHANGE (ImmersiveColorSet) for dynamic dark titlebar | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/35](https://github.com/AmazeContinuityProjects/Cashew/issues/35) |
