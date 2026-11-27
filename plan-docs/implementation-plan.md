@@ -32,10 +32,12 @@
 ## Phase 1 — Quick Wins & High-Value Polish (No Schema Migration)
 
 > [!NOTE]
-> **Batches 1, 2 & 3 Complete & Verified (`#54`, `#55`, `#62`, `#63`, `#70`, `#71`):**
+> **Phase 1 Complete & Verified (`#54`, `#55`, `#62`, `#63`, `#70`, `#71`, `#81`, `#82`, `#83`):**
 > - **Batch 1:** Issues `#41`, `#42`, `#43`, `#44`, `#45`, `#46`, `#47`, `#49` verified with 17/17 tests passing (`phase1_quick_wins_test.dart`).
 > - **Batch 2:** Issues `#50`, `#51`, `#52`, `#53`, `#54`, `#55`, `#56`, `#57`, `#58` verified with 40/40 tests passing (`phase1_batch2_test.dart`).
 > - **Batch 3:** Issues `#59`, `#60`, `#61`, `#62`, `#30`, `#31`, `#32`, `#33` verified with 51/51 tests passing (`phase1_batch3_test.dart`).
+> - **Batch 4:** Issues `#63`, `#64`, `#65`, `#66`, `#67`, `#35`, `#36`, `#37` verified with 49/49 tests passing (`phase1_batch4_test.dart`).
+> All Phase 1 commits pushed to `origin/main` (`99d3f60a`, `9cb526d3`), verified with 0 analyzer errors.
 
 1. **6.6.0 / 6.5.0 Quick Fixes:**
    - [x] Changelog major/minor-only filtering (`showChangelog.dart:2452-2593`) — **Issue #41**
@@ -60,11 +62,19 @@
    - [x] Search `and`/`&&`/`or`/`||` operators (`transactionFilters.dart`) — **Issue #59**
    - [x] Sort transactions in Search & monthly list (`transactionsSearchPage.dart`, `transactionsListPage.dart`) — **Issue #60**
    - [x] Heatmap long-press -> All Spending (`homePageHeatmap.dart`) — **Issue #61**
+   - [x] Edit navigation bar tab setting & reordering (`customNavBarShortcut0/1/2`) — **Issue #63**
+   - [x] Prompt for upcoming transaction amount when paid (`promptUpcomingAmount`) — **Issue #64**
+   - [x] Net total style setting (colorful/simple: `netTotalsColorful`) — **Issue #65**
+   - [x] Custom currency number format (symbol vs code display) — **Issue #66**
+   - [x] Reworked number format settings (custom thousand & decimal separators) — **Issue #67**
 3. **Desktop Ergonomics (`plan-docs/windows-runner-plan.md`):**
    - [x] Native save dialog via `file_selector` in `saveFile.dart` — **Issue #30**
    - [x] Hide or disable unsupported notification settings on desktop — **Issue #31**
    - [x] Update Windows runner title to `Cashew` (`main.cpp`, `Runner.rc`) — **Issue #32**
    - [x] Enforce minimum window size (400x500) via `WM_GETMINMAXINFO` — **Issue #33**
+   - [x] Handle `WM_SETTINGCHANGE` (`ImmersiveColorSet`) for dynamic dark titlebar — **Issue #35**
+   - [x] Wire `CallbackShortcuts` for navigation, numpad input, and delete — **Issue #36**
+   - [x] Add right-click (`onSecondaryTapUp`) context menu support alongside long-press — **Issue #37**
 
 ---
 

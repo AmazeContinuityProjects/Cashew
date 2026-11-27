@@ -17,3 +17,4 @@ Chronological engineering log for the Cashew project (`budget/` at baseline `v5.
 | [009-phase1-batch1-implementation.md](009-phase1-batch1-implementation.md) | 2026-11-27 | Logged `#54`/`#55`: Phase 1 Batch 1 (issues #41-#47, #49) implemented, 17/17 tests passing, 0 analyze errors. |
 | [010-phase1-batch2-implementation.md](010-phase1-batch2-implementation.md) | 2026-11-27 | Logged `#62`/`#63`: Phase 1 Batch 2 (issues #50-#58) implemented, 40/40 tests passing, 0 analyze errors. |
 | [011-phase1-batch3-implementation.md](011-phase1-batch3-implementation.md) | 2026-11-27 | Logged `#70`/`#71`: Phase 1 Batch 3 (issues #59-#62, #30-#33) implemented, 51/51 tests passing, 0 analyze errors. |
+| [012-phase1-batch4-implementation.md](012-phase1-batch4-implementation.md) | 2026-11-28 | Logged `#81`/`#82`/`#83`: Phase 1 Batch 4 (issues #63-#67, #35-#37) implemented and verified, 49/49 tests passing, pushed to origin/main. Phase 1 complete. |

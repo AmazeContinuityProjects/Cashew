@@ -2,14 +2,14 @@
 
 **Repository:** `AmazeContinuityProjects/Cashew`  
 **GitHub Project:** [Cashew Clean-Room Roadmap](https://github.com/orgs/AmazeContinuityProjects/projects/3)  
-**Total Issues:** 175 (**Open:** 118, **Closed:** 57)
+**Total Issues:** 175 (**Open:** 117, **Closed:** 58)
 
 ## Milestones (Phases 0–4)
 
 | Milestone | Open | Closed | Total | URL |
 |---|---:|---:|---:|---|
 | Phase 0: Unblock Build & Critical Correctness | 1 | 10 | 11 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/1](https://github.com/AmazeContinuityProjects/Cashew/milestone/1) |
-| Phase 1: Quick Wins & Desktop Ergonomics | 39 | 34 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
+| Phase 1: Quick Wins & Desktop Ergonomics | 38 | 35 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
 | Phase 2: Medium Features & Schema Migrations | 40 | 10 | 50 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/3](https://github.com/AmazeContinuityProjects/Cashew/milestone/3) |
 | Phase 3: Large Features, Performance & Architecture | 32 | 1 | 33 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/4](https://github.com/AmazeContinuityProjects/Cashew/milestone/4) |
 | Phase 4: Platform-Scoped & Blocked Items | 6 | 2 | 8 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/5](https://github.com/AmazeContinuityProjects/Cashew/milestone/5) |
@@ -54,7 +54,7 @@
 | #34 | OPEN | Phase 2 | [Windows] Support single-instance WM_COPYDATA / protocol forwarding for app_links | `phase-2`, `windows`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/34](https://github.com/AmazeContinuityProjects/Cashew/issues/34) |
 | #35 | CLOSED | Phase 1 | [Windows] Handle WM_SETTINGCHANGE (ImmersiveColorSet) for dynamic dark titlebar | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/35](https://github.com/AmazeContinuityProjects/Cashew/issues/35) |
 | #36 | CLOSED | Phase 1 | [Tier 3 / Windows] Wire CallbackShortcuts for navigation, numpad input, and delete | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/36](https://github.com/AmazeContinuityProjects/Cashew/issues/36) |
-| #37 | OPEN | Phase 1 | [Tier 3 / Windows] Add right-click (onSecondaryTapUp) context menu support alongside long-press | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/37](https://github.com/AmazeContinuityProjects/Cashew/issues/37) |
+| #37 | CLOSED | Phase 1 | [Tier 3 / Windows] Add right-click (onSecondaryTapUp) context menu support alongside long-press | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/37](https://github.com/AmazeContinuityProjects/Cashew/issues/37) |
 | #38 | OPEN | Phase 1 | [Tier 3 / Windows] Audit wide-window breakpoints and desktop scrollbar/mouse-wheel behavior | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/38](https://github.com/AmazeContinuityProjects/Cashew/issues/38) |
 | #39 | OPEN | Phase 3 | [v5.3.5] Revamp All Spending page totals (average spending & remaining repetitive count) | `v5.3.5`, `v6.0.0`, `phase-3`, `ui-ux`, `status:partial`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/39](https://github.com/AmazeContinuityProjects/Cashew/issues/39) |
 | #40 | OPEN | Phase 2 | [v5.3.5] Support archiving categories and auto-unpinning on unarchive | `v5.3.5`, `phase-2`, `database`, `status:partial`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/40](https://github.com/AmazeContinuityProjects/Cashew/issues/40) |
