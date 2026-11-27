@@ -25,7 +25,8 @@ import 'package:budget/widgets/timeDigits.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-bool notificationsGlobalEnabled = kIsWeb == false;
+bool notificationsGlobalEnabled =
+    !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
 enum ReminderNotificationType {
   IfAppNotOpened,
@@ -500,7 +501,7 @@ tz.TZDateTime _nextInstanceOfSetTime(TimeOfDay timeOfDay, {int dayOffset = 0}) {
 }
 
 Future<bool> initializeNotificationsPlatform() async {
-  if (kIsWeb || Platform.isLinux) {
+  if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
     return false;
   }
   bool result = await checkNotificationsPermissionAll();
@@ -536,6 +537,7 @@ Future<bool> checkNotificationsPermissionAndroid() async {
 
 Future<bool> checkNotificationsPermissionAll() async {
   try {
+    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return false;
     if (Platform.isAndroid) return await checkNotificationsPermissionAndroid();
     if (Platform.isIOS) return await checkNotificationsPermissionIOS();
   } catch (e) {

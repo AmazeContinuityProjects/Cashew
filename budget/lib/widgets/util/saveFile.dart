@@ -6,6 +6,7 @@ import 'package:budget/widgets/globalSnackbar.dart';
 import 'package:budget/widgets/openSnackbar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -58,6 +59,37 @@ Future<bool> saveFile({
       ));
       print("Error saving file to device: " + e.toString());
       return false;
+    }
+  }
+
+  if (!kIsWeb &&
+      (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+    try {
+      final FileSaveLocation? location =
+          await FileSelectorPlatform.instance.getSaveLocation(
+        options: SaveDialogOptions(suggestedName: fileName),
+      );
+      if (location == null) {
+        return false;
+      }
+      File savedFile = File(location.path);
+      if (dataStore != null) {
+        await savedFile.writeAsBytes(dataStore);
+      } else if (dataString != null) {
+        await savedFile.writeAsString(dataString);
+      }
+
+      openSnackbar(SnackbarMessage(
+        title: successMessage.tr(),
+        description: location.path,
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.download_done_outlined
+            : Icons.download_done_rounded,
+        timeout: Duration(milliseconds: 5000),
+      ));
+      return true;
+    } catch (e) {
+      print("Error saving file with native desktop dialog: $e");
     }
   }
 

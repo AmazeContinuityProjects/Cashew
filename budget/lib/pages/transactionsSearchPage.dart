@@ -254,6 +254,42 @@ class TransactionsSearchPageState extends State<TransactionsSearchPage>
                       duration: Duration(milliseconds: 500),
                       child: ButtonIcon(
                         key: ValueKey(
+                          (searchFilters.sort ?? TransactionSort.newestFirst)
+                              .toString(),
+                        ),
+                        color: searchFilters.sort == null ||
+                                searchFilters.sort ==
+                                    TransactionSort.newestFirst
+                            ? null
+                            : Theme.of(context).colorScheme.tertiaryContainer,
+                        iconColor: searchFilters.sort == null ||
+                                searchFilters.sort ==
+                                    TransactionSort.newestFirst
+                            ? null
+                            : Theme.of(context)
+                                .colorScheme
+                                .onTertiaryContainer,
+                        onTap: () {
+                          openSortPopup(
+                            context,
+                            searchFilters: searchFilters,
+                            onSelected: (sort) {
+                              setState(() {
+                                searchFilters.sort = sort;
+                              });
+                            },
+                          );
+                        },
+                        icon: appStateSettings["outlinedIcons"]
+                            ? Icons.sort_outlined
+                            : Icons.sort_rounded,
+                      ),
+                    ),
+                    SizedBox(width: 7),
+                    AnimatedSwitcher(
+                      duration: Duration(milliseconds: 500),
+                      child: ButtonIcon(
+                        key: ValueKey(
                           searchFilters.isClear(
                             ignoreDateTimeRange: true,
                             ignoreSearchQuery: true,

@@ -10,9 +10,12 @@ import 'package:budget/pages/transactionsSearchPage.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/struct/databaseGlobal.dart';
+import 'package:budget/widgets/framework/popupFramework.dart';
 import 'package:budget/widgets/iconButtonScaled.dart';
+import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/button.dart';
+import 'package:budget/widgets/radioItems.dart';
 import 'package:budget/widgets/selectAmount.dart';
 import 'package:budget/widgets/selectCategory.dart';
 import 'package:budget/widgets/textInput.dart';
@@ -22,6 +25,15 @@ import 'package:budget/colors.dart';
 import 'package:provider/provider.dart';
 import 'package:budget/widgets/selectChips.dart';
 import 'package:budget/widgets/amountRangeSlider.dart';
+
+enum TransactionSort {
+  newestFirst,
+  oldestFirst,
+  highestAmount,
+  lowestAmount,
+  nameAZ,
+  nameZA,
+}
 
 class SearchFilters {
   SearchFilters({
@@ -44,6 +56,7 @@ class SearchFilters {
     this.searchQuery,
     this.titleContains,
     this.noteContains,
+    this.sort,
   }) {
     walletPks = this.walletPks.isEmpty ? [] : this.walletPks;
     categoryPks = this.categoryPks.isEmpty ? [] : this.categoryPks;
@@ -88,6 +101,7 @@ class SearchFilters {
   String? searchQuery;
   String? titleContains;
   String? noteContains;
+  TransactionSort? sort;
 
   SearchFilters copyWith({
     List<String>? walletPks,
@@ -102,13 +116,15 @@ class SearchFilters {
     List<PaidStatus>? paidStatus,
     List<TransactionSpecialType?>? transactionTypes,
     List<BudgetTransactionFilters>? budgetTransactionFilters,
-    List<MethodAdded>? methodAdded,
+    List<MethodAdded?>? methodAdded,
     RangeValues? amountRange,
     DateTimeRange? dateTimeRange,
     bool forceSetDateTimeRange = false,
     String? searchQuery,
     String? titleContains,
     String? noteContains,
+    TransactionSort? sort,
+    bool forceSetSort = false,
   }) {
     return SearchFilters(
       walletPks: walletPks ?? this.walletPks,
@@ -132,6 +148,48 @@ class SearchFilters {
       searchQuery: searchQuery ?? this.searchQuery,
       titleContains: titleContains ?? this.titleContains,
       noteContains: noteContains ?? this.noteContains,
+      sort: forceSetSort ? sort : (sort ?? this.sort),
+    );
+  }
+
+  SearchFilters applyFilters(SearchFilters other) {
+    return copyWith(
+      walletPks: other.walletPks.isNotEmpty ? other.walletPks : walletPks,
+      categoryPks:
+          other.categoryPks.isNotEmpty ? other.categoryPks : categoryPks,
+      subcategoryPks:
+          (other.subcategoryPks != null && other.subcategoryPks!.isNotEmpty)
+              ? other.subcategoryPks
+              : subcategoryPks,
+      budgetPks: other.budgetPks.isNotEmpty ? other.budgetPks : budgetPks,
+      excludedBudgetPks: other.excludedBudgetPks.isNotEmpty
+          ? other.excludedBudgetPks
+          : excludedBudgetPks,
+      objectivePks:
+          other.objectivePks.isNotEmpty ? other.objectivePks : objectivePks,
+      objectiveLoanPks: other.objectiveLoanPks.isNotEmpty
+          ? other.objectiveLoanPks
+          : objectiveLoanPks,
+      expenseIncome: other.expenseIncome.isNotEmpty
+          ? other.expenseIncome
+          : expenseIncome,
+      positiveCashFlow: other.positiveCashFlow ?? positiveCashFlow,
+      paidStatus:
+          other.paidStatus.isNotEmpty ? other.paidStatus : paidStatus,
+      transactionTypes: other.transactionTypes.isNotEmpty
+          ? other.transactionTypes
+          : transactionTypes,
+      budgetTransactionFilters: other.budgetTransactionFilters.isNotEmpty
+          ? other.budgetTransactionFilters
+          : budgetTransactionFilters,
+      methodAdded:
+          other.methodAdded.isNotEmpty ? other.methodAdded : methodAdded,
+      amountRange: other.amountRange ?? amountRange,
+      dateTimeRange: other.dateTimeRange ?? dateTimeRange,
+      searchQuery: other.searchQuery ?? searchQuery,
+      titleContains: other.titleContains ?? titleContains,
+      noteContains: other.noteContains ?? noteContains,
+      sort: other.sort ?? sort,
     );
   }
 
@@ -155,9 +213,13 @@ class SearchFilters {
     searchQuery = null;
     titleContains = null;
     noteContains = null;
+    sort = null;
   }
 
-  bool isClear({bool? ignoreDateTimeRange, bool? ignoreSearchQuery}) {
+  bool isClear(
+      {bool? ignoreDateTimeRange,
+      bool? ignoreSearchQuery,
+      bool? ignoreSort}) {
     if (walletPks.isEmpty &&
         categoryPks.isEmpty &&
         subcategoryPks?.isEmpty == true &&
@@ -176,7 +238,10 @@ class SearchFilters {
         (ignoreDateTimeRange == true || dateTimeRange == null) &&
         (ignoreSearchQuery == true || searchQuery == null) &&
         titleContains == null &&
-        noteContains == null)
+        noteContains == null &&
+        (ignoreSort == true ||
+            sort == null ||
+            sort == TransactionSort.newestFirst))
       return true;
     else
       return false;
@@ -305,6 +370,16 @@ class SearchFilters {
               noteContains = value;
             }
             break;
+          case 'sort':
+            if (value != "null" && value.trim().isNotEmpty) {
+              int? sortIndex = int.tryParse(value);
+              if (sortIndex != null &&
+                  sortIndex >= 0 &&
+                  sortIndex < TransactionSort.values.length) {
+                sort = TransactionSort.values[sortIndex];
+              }
+            }
+            break;
           default:
             break;
         }
@@ -370,9 +445,146 @@ class SearchFilters {
     outString += "searchQuery:-:" + searchQuery.toString() + ":-:";
     outString += "titleContains:-:" + titleContains.toString() + ":-:";
     outString += "noteContains:-:" + noteContains.toString() + ":-:";
+    if (sort != null) {
+      outString += "sort:-:" + sort!.index.toString() + ":-:";
+    }
     //print(outString);
     return outString;
   }
+}
+
+bool hasSearchBooleanOperators(String query) {
+  return RegExp(r'(?:\s+(?:or|and|OR|AND)\s+|\s*(?:\|\||&&)\s*)').hasMatch(query);
+}
+
+List<List<String>> parseSearchQueryBooleanClauses(String query) {
+  List<String> orClauses = query.split(RegExp(r'(?:\s+(?:or|OR)\s+|\s*\|\|\s*)'));
+  List<List<String>> result = [];
+  for (String clause in orClauses) {
+    List<String> andTerms = clause.split(RegExp(r'(?:\s+(?:and|AND)\s+|\s*&&\s*)'));
+    List<String> cleaned = andTerms
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList();
+    if (cleaned.isNotEmpty) {
+      result.add(cleaned);
+    }
+  }
+  return result;
+}
+
+List<TransactionWithCategory> sortTransactionsWithCategory(
+  List<TransactionWithCategory> transactions,
+  TransactionSort? sort,
+) {
+  if (sort == null || sort == TransactionSort.newestFirst) {
+    return transactions;
+  }
+  List<TransactionWithCategory> sorted = List.of(transactions);
+  switch (sort) {
+    case TransactionSort.oldestFirst:
+      sorted.sort((a, b) =>
+          a.transaction.dateCreated.compareTo(b.transaction.dateCreated));
+      break;
+    case TransactionSort.highestAmount:
+      sorted.sort((a, b) => b.transaction.amount
+          .abs()
+          .compareTo(a.transaction.amount.abs()));
+      break;
+    case TransactionSort.lowestAmount:
+      sorted.sort((a, b) => a.transaction.amount
+          .abs()
+          .compareTo(b.transaction.amount.abs()));
+      break;
+    case TransactionSort.nameAZ:
+      sorted.sort((a, b) => a.transaction.name
+          .toLowerCase()
+          .compareTo(b.transaction.name.toLowerCase()));
+      break;
+    case TransactionSort.nameZA:
+      sorted.sort((a, b) => b.transaction.name
+          .toLowerCase()
+          .compareTo(a.transaction.name.toLowerCase()));
+      break;
+    case TransactionSort.newestFirst:
+      break;
+  }
+  return sorted;
+}
+
+class SelectTransactionSort extends StatelessWidget {
+  final TransactionSort selectedSort;
+  final Function(TransactionSort) onSelected;
+
+  const SelectTransactionSort({
+    required this.selectedSort,
+    required this.onSelected,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Map<TransactionSort, String> sortLabels = {
+      TransactionSort.newestFirst: "date-newest".tr() == "date-newest"
+          ? "Date (newest first)"
+          : "date-newest".tr(),
+      TransactionSort.oldestFirst: "date-oldest".tr() == "date-oldest"
+          ? "Date (oldest first)"
+          : "date-oldest".tr(),
+      TransactionSort.highestAmount: "amount-highest".tr() == "amount-highest"
+          ? "Amount (highest first)"
+          : "amount-highest".tr(),
+      TransactionSort.lowestAmount: "amount-lowest".tr() == "amount-lowest"
+          ? "Amount (lowest first)"
+          : "amount-lowest".tr(),
+      TransactionSort.nameAZ: "name-a-z".tr() == "name-a-z"
+          ? "Name (A – Z)"
+          : "name-a-z".tr(),
+      TransactionSort.nameZA: "name-z-a".tr() == "name-z-a"
+          ? "Name (Z – A)"
+          : "name-z-a".tr(),
+    };
+
+    return RadioItems(
+      items: TransactionSort.values.map((e) => e.name).toList(),
+      initial: selectedSort.name,
+      displayFilter: (val) {
+        TransactionSort sort = TransactionSort.values.firstWhere(
+          (e) => e.name == val,
+          orElse: () => TransactionSort.newestFirst,
+        );
+        return sortLabels[sort] ?? val;
+      },
+      onChanged: (val) {
+        TransactionSort sort = TransactionSort.values.firstWhere(
+          (e) => e.name == val,
+          orElse: () => TransactionSort.newestFirst,
+        );
+        onSelected(sort);
+      },
+    );
+  }
+}
+
+Future<void> openSortPopup(
+  BuildContext context, {
+  required SearchFilters searchFilters,
+  required Function(TransactionSort) onSelected,
+}) async {
+  await openBottomSheet(
+    context,
+    PopupFramework(
+      title: "sort".tr() == "sort" ? "Sort" : "sort".tr(),
+      hasPadding: false,
+      child: SelectTransactionSort(
+        selectedSort: searchFilters.sort ?? TransactionSort.newestFirst,
+        onSelected: (sort) {
+          onSelected(sort);
+          Navigator.pop(context);
+        },
+      ),
+    ),
+  );
 }
 
 (double, double)? parseSearchQueryForAmountText(String searchQuery) {
@@ -1547,6 +1759,47 @@ class AppliedFilterChips extends StatelessWidget {
     for (MethodAdded? methodAdded in searchFilters.methodAdded) {
       out.add(AppliedFilterChip(
         label: methodAdded?.name.toString().capitalizeFirst ?? "default".tr(),
+        openFiltersSelection: openFiltersSelection,
+      ));
+    }
+
+    // Sort
+    if (searchFilters.sort != null &&
+        searchFilters.sort != TransactionSort.newestFirst) {
+      String sortLabel;
+      switch (searchFilters.sort!) {
+        case TransactionSort.oldestFirst:
+          sortLabel = "date-oldest".tr() == "date-oldest"
+              ? "Date (oldest first)"
+              : "date-oldest".tr();
+          break;
+        case TransactionSort.highestAmount:
+          sortLabel = "amount-highest".tr() == "amount-highest"
+              ? "Amount (highest first)"
+              : "amount-highest".tr();
+          break;
+        case TransactionSort.lowestAmount:
+          sortLabel = "amount-lowest".tr() == "amount-lowest"
+              ? "Amount (lowest first)"
+              : "amount-lowest".tr();
+          break;
+        case TransactionSort.nameAZ:
+          sortLabel = "name-a-z".tr() == "name-a-z"
+              ? "Name (A – Z)"
+              : "name-a-z".tr();
+          break;
+        case TransactionSort.nameZA:
+          sortLabel = "name-z-a".tr() == "name-z-a"
+              ? "Name (Z – A)"
+              : "name-z-a".tr();
+          break;
+        case TransactionSort.newestFirst:
+          sortLabel = "";
+          break;
+      }
+      out.add(AppliedFilterChip(
+        icon: Icons.sort_rounded,
+        label: sortLabel,
         openFiltersSelection: openFiltersSelection,
       ));
     }

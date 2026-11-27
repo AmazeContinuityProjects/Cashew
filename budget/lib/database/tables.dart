@@ -5966,37 +5966,67 @@ class FinanceDatabase extends _$FinanceDatabase {
     bool? withObjectives,
   }) {
     // If withCategories if true, you will need to use a join with categories!
-    return searchQuery == "" || searchQuery == null
-        ? Constant(true)
-        : (withCategories == true
-                ? categories.name
-                    .collate(Collate.noCase)
-                    .like("%" + searchQuery + "%")
-                : Constant(false)) |
-            (joinedWithSubcategoriesTable != null
-                ? joinedWithSubcategoriesTable.name
-                    .collate(Collate.noCase)
-                    .like("%" + searchQuery + "%")
-                : Constant(false)) |
-            (withBudgets == true
-                ? budgets.name
-                    .collate(Collate.noCase)
-                    .like("%" + searchQuery + "%")
-                : Constant(false)) |
-            (withObjectives == true
-                ? objectives.name
-                    .collate(Collate.noCase)
-                    .like("%" + searchQuery + "%")
-                : Constant(false)) |
-            (joinedWithObjectiveLoans != null
-                ? joinedWithObjectiveLoans.name
-                    .collate(Collate.noCase)
-                    .like("%" + searchQuery + "%")
-                : Constant(false)) |
-            tbl.name.collate(Collate.noCase).like("%" + searchQuery + "%") |
-            tbl.note.collate(Collate.noCase).like("%" + searchQuery + "%") |
-            onlyShowIfSearchQueryDateIsDate(searchQuery, tbl) |
-            onlyShowIfSearchQueryAmount(searchQuery, tbl.amount);
+    if (searchQuery == null || searchQuery.trim().isEmpty) {
+      return Constant(true);
+    }
+
+    Expression<bool> singleTermCondition(String term) {
+      term = term.trim();
+      if (term.isEmpty) return Constant(true);
+      return (withCategories == true
+              ? categories.name
+                  .collate(Collate.noCase)
+                  .like("%" + term + "%")
+              : Constant(false)) |
+          (joinedWithSubcategoriesTable != null
+              ? joinedWithSubcategoriesTable.name
+                  .collate(Collate.noCase)
+                  .like("%" + term + "%")
+              : Constant(false)) |
+          (withBudgets == true
+              ? budgets.name
+                  .collate(Collate.noCase)
+                  .like("%" + term + "%")
+              : Constant(false)) |
+          (withObjectives == true
+              ? objectives.name
+                  .collate(Collate.noCase)
+                  .like("%" + term + "%")
+              : Constant(false)) |
+          (joinedWithObjectiveLoans != null
+              ? joinedWithObjectiveLoans.name
+                  .collate(Collate.noCase)
+                  .like("%" + term + "%")
+              : Constant(false)) |
+          tbl.name.collate(Collate.noCase).like("%" + term + "%") |
+          tbl.note.collate(Collate.noCase).like("%" + term + "%") |
+          onlyShowIfSearchQueryDateIsDate(term, tbl) |
+          onlyShowIfSearchQueryAmount(term, tbl.amount);
+    }
+
+    // Parse boolean operators: OR / || separates clauses, AND / && separates terms within clause
+    List<String> orClauses =
+        searchQuery.split(RegExp(r'(?:\s+(?:or|OR)\s+|\s*\|\|\s*)'));
+    List<Expression<bool>> orConditions = [];
+
+    for (String orClause in orClauses) {
+      List<String> andTerms =
+          orClause.split(RegExp(r'(?:\s+(?:and|AND)\s+|\s*&&\s*)'));
+      List<Expression<bool>> andConditions = [];
+      for (String term in andTerms) {
+        String cleanTerm = term.trim();
+        if (cleanTerm.isNotEmpty) {
+          andConditions.add(singleTermCondition(cleanTerm));
+        }
+      }
+      if (andConditions.isNotEmpty) {
+        Expression<bool> andExpr = andConditions.reduce((a, b) => a & b);
+        orConditions.add(andExpr);
+      }
+    }
+
+    if (orConditions.isEmpty) return Constant(true);
+    return orConditions.reduce((a, b) => a | b);
   }
 
   Expression<bool> onlyShowIfSearchQueryAmount(

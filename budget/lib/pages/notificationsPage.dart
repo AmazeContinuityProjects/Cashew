@@ -1,3 +1,4 @@
+import 'package:budget/functions.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/notificationsSettings.dart';
@@ -45,7 +46,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
         title: "notifications".tr(),
         listWidgets: [
           AnimatedExpanded(
-            expand: notificationsEnabled == false,
+            expand: (getPlatform() == PlatformOS.isAndroid ||
+                    getPlatform() == PlatformOS.isIOS) &&
+                notificationsEnabled == false,
             duration: Duration(milliseconds: 100),
             child: StatusBox(
               title: "notifications-disabled".tr(),
@@ -60,7 +63,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
           ),
           AnimatedOpacity(
-            opacity: notificationsEnabled ? 1 : 0.5,
+            opacity: (getPlatform() == PlatformOS.isAndroid ||
+                    getPlatform() == PlatformOS.isIOS)
+                ? (notificationsEnabled ? 1 : 0.5)
+                : 1.0,
             duration: Duration(milliseconds: 300),
             child: Column(
               children: [

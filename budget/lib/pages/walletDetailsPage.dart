@@ -152,16 +152,19 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
   void initState() {
     _tabController.addListener(onTabController);
     searchFilters = SearchFilters();
-    if (widget.initialSearchFilters != null) {
-      searchFilters = widget.initialSearchFilters;
-      selectedDateTimeRange = widget.initialSearchFilters?.dateTimeRange;
-    } else if (widget.wallet == null) {
+    if (widget.wallet == null) {
       allSpendingHistoryDismissedPremium = false;
       searchFilters?.loadFilterString(
         appStateSettings["allSpendingSetFiltersString"],
         skipDateTimeRange: true,
         skipSearchQuery: true,
       );
+    }
+    if (widget.initialSearchFilters != null) {
+      searchFilters = (searchFilters ?? SearchFilters())
+          .applyFilters(widget.initialSearchFilters!);
+      selectedDateTimeRange =
+          widget.initialSearchFilters?.dateTimeRange ?? selectedDateTimeRange;
     }
     super.initState();
   }

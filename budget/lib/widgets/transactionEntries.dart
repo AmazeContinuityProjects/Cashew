@@ -195,6 +195,10 @@ class _TransactionEntriesState extends State<TransactionEntries> {
       builder: (context, snapshot) {
         if (snapshot.data != null && snapshot.hasData) {
           List<TransactionWithCategory> data = snapshot.data ?? [];
+          if (widget.searchFilters?.sort != null) {
+            data =
+                sortTransactionsWithCategory(data, widget.searchFilters?.sort);
+          }
           int totalNumberTransactionsAll = data.length;
           if (loadAll == false)
             data = data.take(widget.initialLoadLimit ?? 30).toList();
@@ -589,6 +593,7 @@ class _TransactionEntriesState extends State<TransactionEntries> {
                     ? DateTimeRange(
                         start: widget.startDay!, end: widget.endDay!)
                     : null,
+                searchFilters: widget.searchFilters,
               ),
             );
 
@@ -981,6 +986,7 @@ class TransactionsEntriesSpendingSummary extends StatelessWidget {
     required this.income,
     required this.expense,
     required this.dateTimeRange,
+    this.searchFilters,
     this.onLongPress,
     super.key,
   });
@@ -990,6 +996,7 @@ class TransactionsEntriesSpendingSummary extends StatelessWidget {
   final double income;
   final double expense;
   final DateTimeRange? dateTimeRange;
+  final SearchFilters? searchFilters;
   final VoidCallback? onLongPress;
 
   @override
@@ -1007,7 +1014,7 @@ class TransactionsEntriesSpendingSummary extends StatelessWidget {
           borderRadius: borderRadius,
           openPage: WalletDetailsPage(
             wallet: null,
-            initialSearchFilters: SearchFilters(
+            initialSearchFilters: (searchFilters ?? SearchFilters()).copyWith(
               dateTimeRange: dateTimeRange,
             ),
           ),

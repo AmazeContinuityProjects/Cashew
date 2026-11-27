@@ -131,6 +131,33 @@ class TransactionsListPageState extends State<TransactionsListPage>
       scrollbar: false,
       actions: [
         IconButton(
+          tooltip: "sort".tr(),
+          onPressed: () {
+            openSortPopup(
+              context,
+              searchFilters: searchFilters,
+              onSelected: (sort) {
+                setState(() {
+                  searchFilters.sort = sort;
+                });
+                updateSettings(
+                  "transactionsListPageSetFiltersString",
+                  searchFilters.getFilterString(),
+                  updateGlobalState: false,
+                );
+              },
+            );
+          },
+          padding: EdgeInsetsDirectional.all(15 - 8),
+          icon: SelectedIconForIconButton(
+            iconData: appStateSettings["outlinedIcons"]
+                ? Icons.sort_outlined
+                : Icons.sort_rounded,
+            isSelected: searchFilters.sort != null &&
+                searchFilters.sort != TransactionSort.newestFirst,
+          ),
+        ),
+        IconButton(
           tooltip: "filters".tr(),
           onPressed: () {
             selectFilters(context);

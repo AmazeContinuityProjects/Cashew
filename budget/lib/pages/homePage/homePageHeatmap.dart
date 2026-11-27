@@ -3,6 +3,7 @@ import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/homePage/homePageLineGraph.dart';
 import 'package:budget/pages/settingsPage.dart';
+import 'package:budget/pages/walletDetailsPage.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/button.dart';
@@ -160,18 +161,22 @@ class HeatMap extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: 13),
-      child: Container(
-        height:
-            12 + 7 * dayWidth + 7 * 2 * dayPadding + bottomTitleSpacing + 15,
-        margin: EdgeInsetsDirectional.symmetric(horizontal: 13),
-        padding:
-            EdgeInsetsDirectional.only(start: 0, end: 0, bottom: 12, top: 15),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadiusDirectional.all(Radius.circular(15)),
-          color: backgroundColor,
-          boxShadow: boxShadowCheck(boxShadowGeneral(context)),
-        ),
-        child: LinearGradientFadedEdges(
+      child: GestureDetector(
+        onLongPress: () {
+          pushRoute(context, WalletDetailsPage(wallet: null));
+        },
+        child: Container(
+          height:
+              12 + 7 * dayWidth + 7 * 2 * dayPadding + bottomTitleSpacing + 15,
+          margin: EdgeInsetsDirectional.symmetric(horizontal: 13),
+          padding:
+              EdgeInsetsDirectional.only(start: 0, end: 0, bottom: 12, top: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadiusDirectional.all(Radius.circular(15)),
+            color: backgroundColor,
+            boxShadow: boxShadowCheck(boxShadowGeneral(context)),
+          ),
+          child: LinearGradientFadedEdges(
           enableBottom: false,
           enableTop: false,
           gradientColor: backgroundColor,
@@ -259,6 +264,12 @@ class HeatMap extends StatelessWidget {
                                           openTransactionsOnDayBottomSheet(
                                               context, day);
                                       },
+                                      onLongPress: () {
+                                        pushRoute(
+                                          context,
+                                          WalletDetailsPage(wallet: null),
+                                        );
+                                      },
                                       child: Container(
                                         height: dayWidth,
                                         width: dayWidth,
@@ -317,8 +328,9 @@ class HeatMap extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 Color getHeatMapColor({
