@@ -205,6 +205,14 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "purchaseID": null,
     "showAccountLabelTagInTransactionEntry": false,
     "showCurrencyLabel": false,
+    "showTransactionTime": false,
+    "subcategoryIcon": false,
+    "dateFormat": null,
+    "dateSelectorType": "calendar", // "calendar", "input"
+    "automaticDecimal": false,
+    "fontScale": 1.0,
+    "leftHanded": false,
+    "animatedBudget": true,
     "showTransactionsMonthlySpendingSummary": true,
     "showTransactionsBalanceTransferTab": true,
     "balanceTransferAmountColor": "green-or-red", // "green-or-red", "no-color"

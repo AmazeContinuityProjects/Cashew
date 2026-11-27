@@ -156,6 +156,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   String selectedWalletPk = appStateSettings["selectedWalletPk"];
   bool notesInputFocused = false;
   bool showMoreOptions = false;
+  String? lastSavedTransactionPk;
   List<String> selectedExcludedBudgetPks = [];
   late bool isAddedToLoanObjective =
       widget.selectedObjective?.type == ObjectiveType.loan ||
@@ -559,6 +560,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       if (rowId != null) {
         final Transaction transactionJustAdded =
             await database.getTransactionFromRowId(rowId);
+        lastSavedTransactionPk = transactionJustAdded.transactionPk;
         print("Transaction just added:");
         print(transactionJustAdded);
 
@@ -1629,15 +1631,21 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                         bool result = await addTransaction();
                                         if (!result) return;
                                         popRoute(context);
-                                        duplicateTransaction(context,
-                                            widget.transaction!.transactionPk);
+                                        duplicateTransaction(
+                                            context,
+                                            lastSavedTransactionPk ??
+                                                widget
+                                                    .transaction!.transactionPk);
                                       },
                                       onLongPress: () async {
                                         bool result = await addTransaction();
                                         if (!result) return;
                                         popRoute(context);
-                                        duplicateTransaction(context,
-                                            widget.transaction!.transactionPk,
+                                        duplicateTransaction(
+                                            context,
+                                            lastSavedTransactionPk ??
+                                                widget
+                                                    .transaction!.transactionPk,
                                             useCurrentDate: true);
                                       },
                                       color: Theme.of(context)

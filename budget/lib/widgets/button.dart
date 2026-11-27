@@ -31,6 +31,8 @@ class Button extends StatefulWidget {
     this.flexibleLayout = false,
     this.disabled = false,
     this.onDisabled,
+    this.removeBottomBorderRadius = false,
+    this.useTertiaryColor = false,
   }) : super(key: key);
   final String label;
   final double? width;
@@ -51,6 +53,8 @@ class Button extends StatefulWidget {
   final bool flexibleLayout;
   final bool disabled;
   final VoidCallback? onDisabled;
+  final bool removeBottomBorderRadius;
+  final bool useTertiaryColor;
 
   @override
   _ButtonState createState() => _ButtonState();
@@ -78,17 +82,49 @@ class _ButtonState extends State<Button> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    Color? defaultTextColor = widget.useTertiaryColor
+        ? Theme.of(context).colorScheme.onTertiaryContainer
+        : (appStateSettings["materialYou"]
+            ? dynamicPastel(context, Theme.of(context).colorScheme.onPrimary,
+                amount: 0.2)
+            : Theme.of(context).colorScheme.onSecondaryContainer);
+
     Widget text = TextFont(
       text: widget.label,
       fontSize: widget.fontSize,
-      textColor: widget.textColor ??
-          (appStateSettings["materialYou"]
-              ? dynamicPastel(context, Theme.of(context).colorScheme.onPrimary,
-                  amount: 0.2)
-              : Theme.of(context).colorScheme.onSecondaryContainer),
+      textColor: widget.textColor ?? defaultTextColor,
       maxLines: 5,
       textAlign: widget.icon != null ? TextAlign.start : TextAlign.center,
     );
+
+    double defaultRadius =
+        getPlatform() == PlatformOS.isIOS && widget.borderRadius == null
+            ? 10
+            : widget.borderRadius ?? 20;
+
+    BorderRadius? customBorderRadius = widget.removeBottomBorderRadius
+        ? BorderRadius.only(
+            topLeft: Radius.circular(defaultRadius),
+            topRight: Radius.circular(defaultRadius),
+            bottomLeft: Radius.zero,
+            bottomRight: Radius.zero,
+          )
+        : null;
+
+    Color? defaultBgColor = widget.disabled
+        ? appStateSettings["materialYou"]
+            ? Colors.grey
+            : getColor(context, "lightDarkAccentHeavy")
+        : widget.color != null
+            ? widget.color
+            : widget.useTertiaryColor
+                ? Theme.of(context).colorScheme.tertiaryContainer
+                : appStateSettings["materialYou"]
+                    ? dynamicPastel(
+                        context, Theme.of(context).colorScheme.primary,
+                        amount: 0.15)
+                    : Theme.of(context).colorScheme.secondaryContainer;
+
     return Padding(
       padding: EdgeInsetsDirectional.only(
           bottom: widget.hasBottomExtraSafeArea == true &&
@@ -103,17 +139,7 @@ class _ButtonState extends State<Button> with TickerProviderStateMixin {
             ? Alignment.bottomCenter
             : Alignment.center,
         child: Tappable(
-          color: widget.disabled
-              ? appStateSettings["materialYou"]
-                  ? Colors.grey
-                  : getColor(context, "lightDarkAccentHeavy")
-              : widget.color != null
-                  ? widget.color
-                  : appStateSettings["materialYou"]
-                      ? dynamicPastel(
-                          context, Theme.of(context).colorScheme.primary,
-                          amount: 0.15)
-                      : Theme.of(context).colorScheme.secondaryContainer,
+          color: defaultBgColor,
           onHighlightChanged: (value) {
             if (appStateSettings["appAnimations"] == AppAnimations.all.index)
               setState(() {
@@ -128,10 +154,8 @@ class _ButtonState extends State<Button> with TickerProviderStateMixin {
               widget.onDisabled!();
           },
           onLongPress: widget.onLongPress,
-          borderRadius:
-              getPlatform() == PlatformOS.isIOS && widget.borderRadius == null
-                  ? 10
-                  : widget.borderRadius ?? 20,
+          customBorderRadius: customBorderRadius,
+          borderRadius: widget.removeBottomBorderRadius ? 0 : defaultRadius,
           child: Padding(
             padding: EdgeInsetsDirectional.only(
               bottom: widget.expandToFillBottomExtraSafeArea

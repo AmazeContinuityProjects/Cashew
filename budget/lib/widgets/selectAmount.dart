@@ -299,6 +299,30 @@ class _SelectAmountState extends State<SelectAmount> {
         HapticFeedback.selectionClick();
     }
     // bottomSheetControllerGlobal.snapToExtent(0);
+    if (appStateSettings["automaticDecimal"] == true &&
+        !includesOperations(input, false) &&
+        !includesOperations(amount, false)) {
+      int dec = getDecimals(listen: false);
+      if (input == ".") {
+        return;
+      }
+      if (dec > 0 && RegExp(r'^\d+$').hasMatch(input)) {
+        String rawDigits = amount.replaceAll(RegExp(r'\D'), '');
+        rawDigits += input;
+        rawDigits = rawDigits.replaceFirst(RegExp(r'^0+'), '');
+        if (rawDigits.isEmpty) {
+          rawDigits = "0";
+        }
+        rawDigits = rawDigits.padLeft(dec + 1, '0');
+        setState(() {
+          amount =
+              "${rawDigits.substring(0, rawDigits.length - dec)}.${rawDigits.substring(rawDigits.length - dec)}";
+        });
+        widget.setSelectedAmount(double.tryParse(amount) ?? 0, amount);
+        bottomSheetControllerGlobal.reMeasure();
+        return;
+      }
+    }
     String amountClone = amount;
     if (input == "." &&
         !decimalCheck(operationsWithSpaces(amountClone + "."))) {
@@ -359,6 +383,29 @@ class _SelectAmountState extends State<SelectAmount> {
       HapticFeedback.mediumImpact();
     }
     // bottomSheetControllerGlobal.snapToExtent(0);
+    if (appStateSettings["automaticDecimal"] == true &&
+        !includesOperations(amount, false)) {
+      int dec = getDecimals(listen: false);
+      if (dec > 0) {
+        String rawDigits = amount.replaceAll(RegExp(r'\D'), '');
+        if (rawDigits.isNotEmpty) {
+          rawDigits = rawDigits.substring(0, rawDigits.length - 1);
+        }
+        rawDigits = rawDigits.replaceFirst(RegExp(r'^0+'), '');
+        setState(() {
+          if (rawDigits.isEmpty) {
+            amount = "0";
+          } else {
+            rawDigits = rawDigits.padLeft(dec + 1, '0');
+            amount =
+                "${rawDigits.substring(0, rawDigits.length - dec)}.${rawDigits.substring(rawDigits.length - dec)}";
+          }
+        });
+        widget.setSelectedAmount(double.tryParse(amount) ?? 0, amount);
+        bottomSheetControllerGlobal.reMeasure();
+        return;
+      }
+    }
     setState(() {
       if (amount.length > 0) {
         amount = amount.substring(0, amount.length - 1);

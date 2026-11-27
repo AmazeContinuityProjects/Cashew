@@ -683,7 +683,36 @@ class BudgetSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TotalSpentToggle();
+    return Column(
+      children: [
+        TotalSpentToggle(),
+        AnimatedBudgetSettingToggle(),
+      ],
+    );
+  }
+}
+
+class AnimatedBudgetSettingToggle extends StatelessWidget {
+  const AnimatedBudgetSettingToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "animated-budget".tr() == "animated-budget"
+          ? "Animated Budget Containers"
+          : "animated-budget".tr(),
+      description: "animated-budget-description".tr() ==
+              "animated-budget-description"
+          ? "Animate budget progress bar transitions"
+          : "animated-budget-description".tr(),
+      onSwitched: (value) {
+        updateSettings("animatedBudget", value, updateGlobalState: true);
+      },
+      initialValue: appStateSettings["animatedBudget"] ?? true,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.animation_outlined
+          : Icons.animation_rounded,
+    );
   }
 }
 

@@ -31,6 +31,8 @@ Future<AuthResult> checkBiometrics({
       return AuthResult.authenticated;
     }
 
+    final bool isDesktop = getPlatform(ignoreEmulation: true) == null;
+
     final LocalAuthentication auth = LocalAuthentication();
     authAvailable =
         await auth.isDeviceSupported() || await auth.canCheckBiometrics;
@@ -38,6 +40,11 @@ Future<AuthResult> checkBiometrics({
     final bool requireAuth =
         checkAlways || appStateSettings["requireAuth"] == true;
     if (requireAuth == false) return AuthResult.authenticated;
+
+    if (authAvailable == false && isDesktop) {
+      await updateSettings("requireAuth", false, updateGlobalState: false);
+      return AuthResult.authenticated;
+    }
 
     await auth.stopAuthentication();
 
@@ -55,6 +62,11 @@ Future<AuthResult> checkBiometrics({
         ? AuthResult.errorBackupRestoreLaunch
         : AuthResult.error;
   } catch (e) {
+    if (getPlatform(ignoreEmulation: true) == null) {
+      authAvailable = false;
+      await updateSettings("requireAuth", false, updateGlobalState: false);
+      return AuthResult.authenticated;
+    }
     return isDatabaseImportedOnThisSession
         ? AuthResult.errorBackupRestoreLaunch
         : AuthResult.error;

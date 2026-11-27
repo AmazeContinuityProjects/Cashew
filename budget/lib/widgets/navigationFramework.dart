@@ -216,6 +216,14 @@ class PageNavigationFrameworkSafeArea extends StatelessWidget {
   }
 }
 
+int getFirstEnabledNavbarIndex() {
+  return int.tryParse(navBarIconsData[appStateSettings["customNavBarShortcut0"]]
+              ?.navigationIndexedStackIndex
+              .toString() ??
+          "") ??
+      0;
+}
+
 class HandleWillPopScope extends StatelessWidget {
   const HandleWillPopScope({required this.child, super.key});
   final Widget child;
@@ -238,7 +246,9 @@ class HandleWillPopScope extends StatelessWidget {
 
         // Allow the back button to exit the app when on home
         if (notEmpty <= 0) {
-          if (pageNavigationFrameworkKey.currentState?.currentPage == 0) {
+          int firstEnabledTab = getFirstEnabledNavbarIndex();
+          if (pageNavigationFrameworkKey.currentState?.currentPage ==
+              firstEnabledTab) {
             return true;
           } else {
             // Allow back button deselect a selected category first on All Spending page
@@ -246,7 +256,8 @@ class HandleWillPopScope extends StatelessWidget {
                 categoryIsSelectedOnAllSpending) {
               return true;
             }
-            pageNavigationFrameworkKey.currentState?.changePage(0);
+            pageNavigationFrameworkKey.currentState
+                ?.changePage(firstEnabledTab);
           }
         }
         return false;
@@ -379,13 +390,7 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
     CreditDebtTransactions(key: creditDebtTransactionsKey, isCredit: null), //17
   ];
 
-  late int currentPage = widget.widthSideNavigationBar <= 0
-      ? (int.tryParse(navBarIconsData[appStateSettings["customNavBarShortcut0"]]
-                  ?.navigationIndexedStackIndex
-                  .toString() ??
-              "") ??
-          0)
-      : 0;
+  late int currentPage = getFirstEnabledNavbarIndex();
   int previousPage = 0;
 
   void changePage(int page, {bool switchNavbar = true}) {
@@ -427,10 +432,13 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
       await setDailyNotifications(context);
       await initializeDefaultDatabase();
       runNotificationPayLoads(context);
-      runQuickActionsPayLoads(context);
+      final PlatformOS? platform = getPlatform(ignoreEmulation: true);
+      if (platform == PlatformOS.isAndroid || platform == PlatformOS.isIOS) {
+        runQuickActionsPayLoads(context);
+        initializeStoreAndPurchases(
+            context: context, popRouteWithPurchase: false);
+      }
       initializeLocalizedMonthNames();
-      initializeStoreAndPurchases(
-          context: context, popRouteWithPurchase: false);
 
       if (entireAppLoaded == false) {
         await runAllCloudFunctions(context);
@@ -509,11 +517,14 @@ class PageNavigationFrameworkState extends State<PageNavigationFramework> {
         ),
       ),
       Align(
-        alignment: AlignmentDirectional.bottomEnd,
+        alignment: appStateSettings["leftHanded"] == true
+            ? AlignmentDirectional.bottomStart
+            : AlignmentDirectional.bottomEnd,
         child: Padding(
           padding: EdgeInsetsDirectional.only(
             bottom: getHeightNavigationSidebar(context) + 15,
-            end: 15,
+            end: appStateSettings["leftHanded"] == true ? 0 : 15,
+            start: appStateSettings["leftHanded"] == true ? 15 : 0,
           ),
           child: AnimateFAB(
             key: ValueKey(1),

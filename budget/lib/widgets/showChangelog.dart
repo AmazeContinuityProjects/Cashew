@@ -2457,6 +2457,18 @@ bool showChangelog(
 }) {
   String version = packageInfoGlobal?.version ?? "";
 
+  // Automatically display only for major or minor versions, not patch-only versions
+  if (forceShow == false &&
+      isPatchOnlyUpdate(appStateSettings["lastLoginVersion"] ?? "", version)) {
+    updateSettings(
+      "lastLoginVersion",
+      version,
+      pagesNeedingRefresh: [],
+      updateGlobalState: false,
+    );
+    return false;
+  }
+
   List<Widget>? changelogPoints = getChangelogPointsWidgets(
     context,
     forceShow: forceShow,
@@ -2512,6 +2524,7 @@ List<Widget>? getChangelogPointsWidgets(BuildContext context,
     List<Widget> majorChangelogPointsAtTop = [];
 
     int versionBookmark = versionInt;
+    bool skipPatchVersion = false;
     for (String string in changelog.split("\n")) {
       string = string.replaceFirst("    ", ""); // remove the indent
 
@@ -2526,6 +2539,16 @@ List<Widget>? getChangelogPointsWidgets(BuildContext context,
       string = string.replaceAll("(i)", "iOS");
 
       if (string.startsWith("< ")) {
+        String verStr = string.replaceAll("< ", "").trim();
+        bool isPatch = !isMajorOrMinorVersion(verStr) &&
+            majorChanges[string.trim()] == null;
+        if (isPatch) {
+          skipPatchVersion = true;
+          continue;
+        } else {
+          skipPatchVersion = false;
+        }
+
         if (forceShow) {
           changelogPoints.addAll(getAllMajorChangeWidgetsForVersion(
                   context, string, majorChanges) ??
@@ -2554,6 +2577,10 @@ List<Widget>? getChangelogPointsWidgets(BuildContext context,
             fontWeight: FontWeight.bold,
           ),
         ));
+        continue;
+      }
+
+      if (skipPatchVersion) {
         continue;
       }
 
@@ -2592,8 +2619,42 @@ List<Widget>? getChangelogPointsWidgets(BuildContext context,
   return null;
 }
 
+List<int> parseVersionParts(String versionString) {
+  try {
+    List<String> parts = versionString.trim().replaceAll("v", "").split(".");
+    return parts.map((p) => int.tryParse(p) ?? 0).toList();
+  } catch (e) {
+    return [];
+  }
+}
+
+bool isMajorOrMinorVersion(String versionString) {
+  List<int> parts = parseVersionParts(versionString);
+  if (parts.length < 3) return true;
+  return parts[2] == 0;
+}
+
+bool isPatchOnlyUpdate(String oldVersion, String newVersion) {
+  List<int> oldParts = parseVersionParts(oldVersion);
+  List<int> newParts = parseVersionParts(newVersion);
+  if (oldParts.isEmpty || newParts.isEmpty) return false;
+  if (oldParts[0] != newParts[0] ||
+      (oldParts.length > 1 && newParts.length > 1 && oldParts[1] != newParts[1])) {
+    return false;
+  }
+  return true;
+}
+
 int parseVersionInt(String versionString) {
   try {
+    List<int> parts = parseVersionParts(versionString);
+    if (parts.length >= 3) {
+      return (parts[0] * 10000) + (parts[1] * 100) + parts[2];
+    } else if (parts.length == 2) {
+      return (parts[0] * 10000) + (parts[1] * 100);
+    } else if (parts.length == 1) {
+      return parts[0] * 10000;
+    }
     int parsedVersion = int.parse(versionString.replaceAll(".", ""));
     return parsedVersion;
   } catch (e) {

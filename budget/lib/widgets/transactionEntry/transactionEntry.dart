@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/struct/currencyFunctions.dart';
@@ -307,8 +308,14 @@ class TransactionEntry extends StatelessWidget {
           : SizedBox.shrink();
       Widget categoryIcon = CategoryIcon(
         cacheImage: true,
-        category: category,
-        categoryPk: transaction.categoryFk,
+        category: (appStateSettings["subcategoryIcon"] == true &&
+                subCategory != null)
+            ? subCategory
+            : category,
+        categoryPk: (appStateSettings["subcategoryIcon"] == true &&
+                subCategory != null)
+            ? subCategory!.categoryPk
+            : transaction.categoryFk,
         size: 27,
         sizePadding: 20,
         margin: EdgeInsetsDirectional.zero,
@@ -432,6 +439,17 @@ class TransactionEntry extends StatelessWidget {
       Widget transactionActionLabelButton = TransactionEntryTypeButton(
         transaction: transaction,
       );
+      Widget? transactionTimeWidget =
+          appStateSettings["showTransactionTime"] == true
+              ? TextFont(
+                  text: getWordedTime(
+                    context.locale.toString(),
+                    transaction.dateCreated,
+                  ),
+                  fontSize: fontSize - 4,
+                  textColor: getColor(context, "textLight").withOpacity(0.7),
+                )
+              : null;
       Widget finalTransactionContainer = appStateSettings[
                   "nonCompactTransactions"] ==
               true
@@ -475,10 +493,41 @@ class TransactionEntry extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: transaction.name.trim() != ""
                                             ? [
-                                                transactionName,
+                                                Row(
+                                                  children: [
+                                                    Expanded(
+                                                        child: transactionName),
+                                                    if (transactionTimeWidget !=
+                                                        null)
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsetsDirectional
+                                                                .only(start: 4),
+                                                        child:
+                                                            transactionTimeWidget,
+                                                      ),
+                                                  ],
+                                                ),
                                                 transactionCategoryName,
                                               ]
-                                            : [transactionLabel],
+                                            : [
+                                                Row(
+                                                  children: [
+                                                    Expanded(
+                                                        child:
+                                                            transactionLabel),
+                                                    if (transactionTimeWidget !=
+                                                        null)
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsetsDirectional
+                                                                .only(start: 4),
+                                                        child:
+                                                            transactionTimeWidget,
+                                                      ),
+                                                  ],
+                                                ),
+                                              ],
                                       ),
                                     ),
                                   ),
@@ -546,7 +595,16 @@ class TransactionEntry extends StatelessWidget {
                       children: [
                         Padding(
                           padding: const EdgeInsetsDirectional.only(start: 3),
-                          child: transactionLabel,
+                          child: Row(
+                            children: [
+                              Expanded(child: transactionLabel),
+                              if (transactionTimeWidget != null)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(start: 4),
+                                  child: transactionTimeWidget,
+                                ),
+                            ],
+                          ),
                         ),
                         tags,
                       ],

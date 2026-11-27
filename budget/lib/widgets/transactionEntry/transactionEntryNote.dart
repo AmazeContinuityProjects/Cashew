@@ -22,12 +22,12 @@ class TransactionEntryNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return transaction.note.toString().trim() != ""
         ? Tooltip(
-            padding: EdgeInsetsDirectional.only(
-                start: 15, end: 15, top: 10, bottom: 8),
-            margin: EdgeInsetsDirectional.symmetric(horizontal: 15),
+            padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 14, vertical: 10),
+            margin: const EdgeInsetsDirectional.symmetric(horizontal: 15),
             decoration: BoxDecoration(
               borderRadius: BorderRadiusDirectional.circular(10),
-              color: getColor(context, "lightDarkAccent"),
+              color: getColor(context, "lightDarkAccentHeavyLight"),
               boxShadow: boxShadowCheck(
                 [
                   BoxShadow(
@@ -49,9 +49,6 @@ class TransactionEntryNote extends StatelessWidget {
               fontFamilyFallback: ['Inter'],
             ),
             triggerMode: TooltipTriggerMode.tap,
-            showDuration: getIsFullScreen(context) == false || kIsWeb == false
-                ? Duration(milliseconds: 10000)
-                : Duration(milliseconds: 100),
             message: cleanupNoteStringWithURLs(transaction.note),
             child: Padding(
               padding: padding,

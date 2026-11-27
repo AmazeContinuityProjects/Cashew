@@ -723,6 +723,8 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
   TimeOfDay? selectedTime = null;
   DateTime? selectedDateTime = null;
   String selectedTitle = "";
+  TransactionCategory? selectedCategory;
+  TransactionCategory? selectedSubCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -758,6 +760,34 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
             selectedDateTime = (selectedDateTime ?? DateTime.now())
                 .copyWith(hour: time.hour, minute: time.minute);
           },
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: 13),
+          child: SettingsContainer(
+            title: selectedCategory?.name ??
+                "default-category-account-amount-balancing".tr(),
+            description: selectedSubCategory?.name ??
+                (selectedCategory == null ? null : "select-subcategory".tr()),
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.category_outlined
+                : Icons.category_rounded,
+            onTap: () async {
+              MainAndSubcategory result = await selectCategorySequence(
+                context,
+                selectedCategory: selectedCategory,
+                setSelectedCategory: (cat) =>
+                    setState(() => selectedCategory = cat),
+                selectedSubCategory: selectedSubCategory,
+                setSelectedSubCategory: (sub) =>
+                    setState(() => selectedSubCategory = sub),
+                selectedIncomeInitial: null,
+              );
+              setState(() {
+                selectedCategory = result.main;
+                selectedSubCategory = result.sub;
+              });
+            },
+          ),
         ),
       ],
     );
@@ -902,6 +932,8 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
                     widget.wallet,
                     selectedDateTime,
                     selectedTitle,
+                    categoryFk: selectedCategory?.categoryPk,
+                    subCategoryFk: selectedSubCategory?.categoryPk,
                   );
                   savingHapticFeedback();
                   popRoute(context);
@@ -917,12 +949,15 @@ class _CorrectBalancePopupState extends State<CorrectBalancePopup> {
 }
 
 Future<bool> correctWalletBalance(
-    BuildContext context,
-    double differenceAmount,
-    double newAmount,
-    TransactionWallet wallet,
-    DateTime? dateTime,
-    String title) async {
+  BuildContext context,
+  double differenceAmount,
+  double newAmount,
+  TransactionWallet wallet,
+  DateTime? dateTime,
+  String title, {
+  String? categoryFk,
+  String? subCategoryFk,
+}) async {
   String transferString = wallet.name +
       ": " +
       convertToMoney(
@@ -940,6 +975,8 @@ Future<bool> correctWalletBalance(
     note: note,
     dateTime: dateTime,
     title: title,
+    categoryFk: categoryFk,
+    subCategoryFk: subCategoryFk,
   );
 
   openSnackbar(
@@ -990,8 +1027,12 @@ Future<String?> createCorrectionTransaction(
   String? title,
   String? pairedTransactionFk,
   String? objectiveLoanPk,
+  String? categoryFk,
+  String? subCategoryFk,
 }) async {
-  await initializeBalanceCorrectionCategory();
+  if (categoryFk == null || categoryFk == "0") {
+    await initializeBalanceCorrectionCategory();
+  }
 
   int? rowId = await database.createOrUpdateTransaction(
     insert: true,
@@ -1002,7 +1043,8 @@ Future<String?> createCorrectionTransaction(
       name: title ?? "",
       amount: amount,
       note: note ?? "",
-      categoryFk: "0",
+      categoryFk: categoryFk ?? "0",
+      subCategoryFk: subCategoryFk,
       walletFk: wallet.walletPk,
       dateCreated: dateTime ?? DateTime.now(),
       income: amount > 0,
@@ -1050,6 +1092,8 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
   late bool isNegative = widget.initialIsNegative ?? false;
   late TransactionWallet? walletFrom = widget.wallet;
   TransactionWallet? walletTo;
+  TransactionCategory? selectedCategory;
+  TransactionCategory? selectedSubCategory;
   late TimeOfDay? selectedTime = widget.initialDate != null
       ? TimeOfDay(
           hour: widget.initialDate!.hour, minute: widget.initialDate!.minute)
@@ -1103,14 +1147,55 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
                 horizontal: 12, vertical: 8),
             child: Padding(
               padding: const EdgeInsetsDirectional.only(bottom: 2),
-              child: TextFont(
-                text: (wallet?.name ?? "select-account".tr()) +
-                    (wallet != null
-                        ? "\n" + (wallet.currency ?? "").toUpperCase()
-                        : ""),
-                fontSize: 17,
-                textAlign: TextAlign.center,
-                maxLines: 3,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFont(
+                    text: (wallet?.name ?? "select-account".tr()) +
+                        (wallet != null
+                            ? "\n" + (wallet.currency ?? "").toUpperCase()
+                            : ""),
+                    fontSize: 17,
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                  ),
+                  if (wallet != null)
+                    StreamBuilder<double?>(
+                      stream: database
+                          .watchTotalOfWalletNoConversion(wallet.walletPk),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) return SizedBox.shrink();
+                        AllWallets allWallets =
+                            Provider.of<AllWallets>(context, listen: false);
+                        double currentTotal = snapshot.data ?? 0;
+                        bool isFrom = wallet.walletPk == walletFrom?.walletPk;
+                        double ratio = isFrom
+                            ? getAmountRatioWalletTransferFrom(
+                                allWallets, wallet.walletPk)
+                            : getAmountRatioWalletTransferTo(
+                                allWallets, wallet.walletPk);
+                        double delta = (isFrom
+                                ? (isNegative ? 1 : -1)
+                                : (isNegative ? -1 : 1)) *
+                            (enteredAmount.abs() * ratio);
+                        double resulting = currentTotal + delta;
+                        return Padding(
+                          padding: const EdgeInsetsDirectional.only(top: 4),
+                          child: TextFont(
+                            text: convertToMoney(
+                              allWallets,
+                              resulting,
+                              currencyKey: wallet.currency,
+                              decimals: wallet.decimals,
+                            ),
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            textColor: getColor(context, "textLight"),
+                          ),
+                        );
+                      },
+                    ),
+                ],
               ),
             ),
           ),
@@ -1192,6 +1277,8 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               " " +
               (isNegative ? "transfer-out".tr() : "transfer-in".tr()))
           : selectedTitle,
+      categoryFk: selectedCategory?.categoryPk,
+      subCategoryFk: selectedSubCategory?.categoryPk,
     );
 
     await createCorrectionTransaction(
@@ -1207,6 +1294,8 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               " " +
               (isNegative == false ? "transfer-out".tr() : "transfer-in".tr()))
           : selectedTitle,
+      categoryFk: selectedCategory?.categoryPk,
+      subCategoryFk: selectedSubCategory?.categoryPk,
     );
     // Deal with transfer fee
     // if (transferFee != 0) {
@@ -1276,6 +1365,36 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
             selectedDateTime = (selectedDateTime ?? DateTime.now())
                 .copyWith(hour: time.hour, minute: time.minute);
           },
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: 13),
+          child: SettingsContainer(
+            title: selectedCategory?.name ??
+                ("transfer-category".tr() == "transfer-category"
+                    ? "Transfer Category"
+                    : "transfer-category".tr()),
+            description: selectedSubCategory?.name ??
+                (selectedCategory == null ? null : "select-subcategory".tr()),
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.category_outlined
+                : Icons.category_rounded,
+            onTap: () async {
+              MainAndSubcategory result = await selectCategorySequence(
+                context,
+                selectedCategory: selectedCategory,
+                setSelectedCategory: (cat) =>
+                    setState(() => selectedCategory = cat),
+                selectedSubCategory: selectedSubCategory,
+                setSelectedSubCategory: (sub) =>
+                    setState(() => selectedSubCategory = sub),
+                selectedIncomeInitial: null,
+              );
+              setState(() {
+                selectedCategory = result.main;
+                selectedSubCategory = result.sub;
+              });
+            },
+          ),
         ),
       ],
     );

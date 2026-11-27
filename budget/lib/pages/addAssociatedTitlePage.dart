@@ -6,6 +6,7 @@ import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/widgets/button.dart';
 import 'package:budget/widgets/categoryIcon.dart';
 import 'package:budget/widgets/openBottomSheet.dart';
+import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/widgets/framework/popupFramework.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textInput.dart';
@@ -145,9 +146,29 @@ class _AddAssociatedTitlePageState extends State<AddAssociatedTitlePage> {
     _focusNode.requestFocus();
   }
 
+  bool hasChanges() {
+    String currentTitle = (selectedTitle ?? "").trim();
+    String origTitle = (widget.associatedTitle?.title ?? "").trim();
+    String? currentCatFk = selectedCategory?.categoryPk;
+    String? origCatFk = widget.associatedTitle?.categoryFk;
+    if (widget.associatedTitle == null) {
+      return currentTitle.isNotEmpty || currentCatFk != null;
+    }
+    return currentTitle != origTitle ||
+        (currentCatFk != null && currentCatFk != origCatFk);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return PopupFramework(
+    return WillPopScope(
+      onWillPop: () async {
+        if (hasChanges()) {
+          discardChangesPopup(context, forceShow: true);
+          return false;
+        }
+        return true;
+      },
+      child: PopupFramework(
       title:
           widget.associatedTitle == null ? "add-title".tr() : "edit-title".tr(),
       child: Column(
@@ -209,6 +230,7 @@ class _AddAssociatedTitlePageState extends State<AddAssociatedTitlePage> {
                 ),
         ],
       ),
+    ),
     );
   }
 }

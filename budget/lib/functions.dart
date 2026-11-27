@@ -407,11 +407,31 @@ String getWordedDateShort(
 
   final locale = navigatorKey.currentContext?.locale.toString();
 
+  if (includeYear &&
+      appStateSettings["dateFormat"] != null &&
+      appStateSettings["dateFormat"].toString().isNotEmpty) {
+    try {
+      return DateFormat(appStateSettings["dateFormat"].toString(), locale)
+          .format(date);
+    } catch (_) {}
+  }
+
   if (includeYear) {
     return DateFormat.yMMMd(locale).format(date);
   } else {
     return DateFormat.MMMd(locale).format(date);
   }
+}
+
+String formatDate(DateTime date, {String? format}) {
+  final locale = navigatorKey.currentContext?.locale.toString();
+  String? pattern = format ?? appStateSettings["dateFormat"];
+  if (pattern != null && pattern.toString().isNotEmpty) {
+    try {
+      return DateFormat(pattern, locale).format(date);
+    } catch (_) {}
+  }
+  return DateFormat.yMMMd(locale).format(date);
 }
 
 // e.g. Today/Yesterday/Tomorrow/Tuesday/ March 15

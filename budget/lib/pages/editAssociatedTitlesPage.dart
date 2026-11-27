@@ -69,6 +69,24 @@ class _EditAssociatedTitlesPageState extends State<EditAssociatedTitlesPage> {
         dragDownToDismissEnabled: dragDownToDismissEnabled,
         title: "edit-titles".tr(),
         scrollToTopButton: true,
+        onBackButton: () async {
+          if (searchValue != "") {
+            setState(() {
+              searchValue = "";
+            });
+          } else {
+            popRoute(context);
+          }
+        },
+        onDragDownToDismiss: () async {
+          if (searchValue != "") {
+            setState(() {
+              searchValue = "";
+            });
+          } else {
+            popRoute(context);
+          }
+        },
         floatingActionButton: AnimateFABDelayed(
           fab: AddFAB(
             tooltip: "add-title".tr(),

@@ -19,8 +19,13 @@ Throttler quickActionThrottler =
     Throttler(duration: Duration(milliseconds: 350));
 
 void runQuickActionsPayLoads(context) async {
-  if (kIsWeb) return;
-  final QuickActions quickActions = const QuickActions();
+  final PlatformOS? platform = getPlatform(ignoreEmulation: true);
+  if (kIsWeb ||
+      (platform != PlatformOS.isAndroid && platform != PlatformOS.isIOS)) {
+    return;
+  }
+  try {
+    final QuickActions quickActions = const QuickActions();
   quickActions.initialize((String quickAction) async {
     if (!quickActionThrottler.canProceed()) return;
 
@@ -85,4 +90,7 @@ void runQuickActionsPayLoads(context) async {
         icon: "piggybank",
       ),
   ]);
+  } catch (e) {
+    print("Quick actions unavailable: $e");
+  }
 }

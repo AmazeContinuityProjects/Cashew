@@ -163,14 +163,49 @@ class App extends StatelessWidget {
           ],
         ),
       ),
-      if (kIsWeb) {
+      builder: (context, child) {
+        if (kReleaseMode) {
+          ErrorWidget.builder = (FlutterErrorDetails errorDetails) {
+            return Container(color: Colors.transparent);
+          };
+        }
+
+        Widget mainWidget = OnAppResume(
+          updateGlobalAppLifecycleState: true,
+          onAppResume: () async {
+            await setHighRefreshRate();
+          },
+          child: InitializeBiometrics(
+            child: InitializeNotificationService(
+              child: InitializeAppLinks(
+                child: WatchForDayChange(
+                  child: WatchSelectedWalletPk(
+                    child: WatchAllWallets(
+                      child: child ?? SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        double fontScale = (appStateSettings["fontScale"] ?? 1.0).toDouble();
+        Widget scaledWidget = MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(
+                MediaQuery.textScalerOf(context).scale(1.0) * fontScale),
+          ),
+          child: mainWidget,
+        );
+
+        if (kIsWeb) {
           return FadeIn(
-              duration: Duration(milliseconds: 1000), child: mainWidget);
+              duration: Duration(milliseconds: 1000), child: scaledWidget);
         } else {
-          return SystemAnimationsWrapper(child: mainWidget);
+          return SystemAnimationsWrapper(child: scaledWidget);
         }
       },
-      // ),
     );
   }
 }
@@ -190,7 +225,6 @@ class _SystemAnimationsWrapperState extends State<SystemAnimationsWrapper>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _checkSystemAnimations();
   }
 
   @override
@@ -200,39 +234,11 @@ class _SystemAnimationsWrapperState extends State<SystemAnimationsWrapper>
   }
 
   @override
-  void didChangeMetrics() {
-    _checkSystemAnimations();
-  }
-
-  @override
-  void didChangePlatformBrightness() {
-    _checkSystemAnimations();
-  }
-
-  void _checkSystemAnimations() {
-    // Check if system has "Reduce Motion" enabled
-    // This is typically available on iOS and Android 10+
-    // For now, we'll check if the user has disabled animations in app settings
-    // The actual system check would be done via MediaQuery.disableAnimationsOf
-    // but that requires a BuildContext, so we'll handle it in a widget
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // Check system reduce motion preference
-    final bool systemReduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (systemReduceMotion && appStateSettings["animationSpeed"] != 0) {
-      // System has reduce motion enabled, disable animations
-      Future.microtask(() {
-        appStateSettings["animationSpeed"] = 0;
-        timeDilation = 0.0;
-      });
-    }
-    return child!;
-  }
-}
-      // ),
-    );
+    // Do not overwrite appStateSettings["animationSpeed"] from OS
+    // MediaQuery.disableAnimationsOf(context); widgets read system reduce-motion
+    // directly when needed.
+    return widget.child;
   }
 }
 

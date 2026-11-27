@@ -331,7 +331,57 @@ class TransactionsSettings extends StatelessWidget {
         NetSpendingDayTotalSetting(),
         ShowTransactionsMonthlySpendingSummarySettingToggle(),
         ShowTransactionsBalanceTransferTabSettingToggle(),
+        ShowTransactionTimeSettingToggle(),
+        SubcategoryIconSettingToggle(),
       ],
+    );
+  }
+}
+
+class ShowTransactionTimeSettingToggle extends StatelessWidget {
+  const ShowTransactionTimeSettingToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "transaction-time".tr() == "transaction-time"
+          ? "Display Transaction Time"
+          : "transaction-time".tr(),
+      description: "transaction-time-description".tr() ==
+              "transaction-time-description"
+          ? "Show timestamp in transaction entries"
+          : "transaction-time-description".tr(),
+      onSwitched: (value) {
+        updateSettings("showTransactionTime", value, updateGlobalState: true);
+      },
+      initialValue: appStateSettings["showTransactionTime"] ?? false,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.schedule_outlined
+          : Icons.schedule_rounded,
+    );
+  }
+}
+
+class SubcategoryIconSettingToggle extends StatelessWidget {
+  const SubcategoryIconSettingToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "subcategory-icon".tr() == "subcategory-icon"
+          ? "Subcategory Icon In Entries"
+          : "subcategory-icon".tr(),
+      description: "subcategory-icon-description".tr() ==
+              "subcategory-icon-description"
+          ? "Use subcategory icon instead of main category icon"
+          : "subcategory-icon-description".tr(),
+      onSwitched: (value) {
+        updateSettings("subcategoryIcon", value, updateGlobalState: true);
+      },
+      initialValue: appStateSettings["subcategoryIcon"] ?? false,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.category_outlined
+          : Icons.category_rounded,
     );
   }
 }

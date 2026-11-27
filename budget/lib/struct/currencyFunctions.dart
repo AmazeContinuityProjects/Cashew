@@ -1,6 +1,7 @@
 import 'package:budget/struct/settings.dart';
 import 'dart:convert';
 import 'package:budget/database/tables.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
@@ -11,21 +12,33 @@ loadCurrencyJSON() async {
       await rootBundle.loadString('assets/static/generated/currencies.json'));
 }
 
+final ValueNotifier<bool?> exchangeRateFetchSuccess = ValueNotifier<bool?>(null);
+
 Future<bool> getExchangeRates() async {
   print("Getting exchange rates for current wallets");
   // List<String?> uniqueCurrencies =
   //     await database.getUniqueCurrenciesFromWallets();
   Map<dynamic, dynamic> cachedCurrencyExchange =
       appStateSettings["cachedCurrencyExchange"];
+  bool fetchSucceeded = false;
   try {
     Uri url = Uri.parse(
         "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json");
     dynamic response = await http.get(url);
     if (response.statusCode == 200) {
-      cachedCurrencyExchange = json.decode(response.body)?["usd"];
+      final decoded = json.decode(response.body)?["usd"];
+      if (decoded is Map) {
+        cachedCurrencyExchange = decoded;
+        fetchSucceeded = true;
+      }
     }
   } catch (e) {
     print("Error getting currency rates: " + e.toString());
+    exchangeRateFetchSuccess.value = false;
+    return false;
+  }
+  exchangeRateFetchSuccess.value = fetchSucceeded;
+  if (!fetchSucceeded) {
     return false;
   }
   // Always notify the UI after a successful fetch: exchange rates are a

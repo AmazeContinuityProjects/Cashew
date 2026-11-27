@@ -249,6 +249,7 @@ class ObjectivePercentTag extends StatelessWidget {
     return WatchTotalAndAmountOfObjective(
       objective: objective,
       builder: (objectiveAmount, totalAmount, percentageTowardsGoal) {
+        bool isComplete = percentageTowardsGoal >= 1;
         return TransactionTag(
           color: HexColor(objective.colour,
               defaultColor: Theme.of(context).colorScheme.primary),
@@ -257,6 +258,18 @@ class ObjectivePercentTag extends StatelessWidget {
               convertToPercent(percentageTowardsGoal * 100,
                   numberDecimals: 0, useLessThanZero: true),
           progress: percentageTowardsGoal,
+          leading: (showObjectivePercentageCheck && isComplete)
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 3),
+                  child: Icon(
+                    appStateSettings["outlinedIcons"]
+                        ? Icons.check_outlined
+                        : Icons.check_rounded,
+                    size: 13,
+                    color: getColor(context, "black").withOpacity(0.7),
+                  ),
+                )
+              : null,
         );
       },
     );

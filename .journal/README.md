@@ -1,0 +1,18 @@
+# Cashew Engineering Journal
+
+Chronological engineering log for the Cashew project (`budget/` at baseline `v5.4.3+416`).
+
+## Entries
+
+| Entry | Date | Summary |
+|---|---|---|
+| [001-baseline-inspection.md](001-baseline-inspection.md) | 2026-11-27 | Initial inspection of `pubspec.yaml`, `budget/windows/runner/`, git commits `f7716cca` & `f74c0cad`, and existing `docs/eval/` + `docs/future-track/` audits. |
+| [002-changelog-audit-synthesis.md](002-changelog-audit-synthesis.md) | 2026-11-27 | Synthesized `#6` (`@audit-late`) and `#7` (`@audit-early`) into `plan-docs/feature-audit.md` and `plan-docs/implementation-plan.md`; flagged `f74c0cad` `main.dart` regression. |
+| [003-baseline-verification.md](003-baseline-verification.md) | 2026-11-27 | Recorded `#9` (`@verifier`) baseline: Flutter 3.47.2 / Dart 3.13.2, 8 `main.dart` compile errors blocking `flutter test`, and already-landed `main.dart` desktop guards. |
+| [004-v672-apkm-analysis.md](004-v672-apkm-analysis.md) | 2026-11-27 | Integrated `#17` (`@audit-late`) upstream v6.7.2 `.apkm` architecture, asset, font, and Dart module findings into `plan-docs/`. |
+| [005-phase0-fixes-and-verification.md](005-phase0-fixes-and-verification.md) | 2026-11-27 | Recorded `#19`/`#20` Phase 0 fixes: `flutter analyze` 0 errors, `flutter test` 12/12 passed, `flutter build windows` blocked on host Windows Developer Mode. |
+| [006-github-issues-tracking.md](006-github-issues-tracking.md) | 2026-11-27 | Logged `#29` (`@github-tracker`): 175 GitHub issues created (10 Phase 0 closed) on `AmazeContinuityProjects/Cashew`, indexed in `plan-docs/github-issues.md`. |
+| [007-clean-room-github-issues.md](007-clean-room-github-issues.md) | 2026-11-27 | Logged `#37`/`#38`: all 175 GitHub issues enriched with clean-room observed context & `clean-room` label; verified by `@verifier`. |
+| [008-milestones-and-github-project.md](008-milestones-and-github-project.md) | 2026-11-27 | Logged `#49`/`#50`: 5 Phase Milestones and GitHub Project #3 (`Cashew Clean-Room Roadmap`) synced for all 175 issues; verified by `@verifier`. |
+| [009-phase1-batch1-implementation.md](009-phase1-batch1-implementation.md) | 2026-11-27 | Logged `#54`/`#55`: Phase 1 Batch 1 (issues #41-#47, #49) implemented, 17/17 tests passing, 0 analyze errors. |
+| [010-phase1-batch2-implementation.md](010-phase1-batch2-implementation.md) | 2026-11-27 | Logged `#62`/`#63`: Phase 1 Batch 2 (issues #50-#58) implemented, 40/40 tests passing, 0 analyze errors. |

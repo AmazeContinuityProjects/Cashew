@@ -27,7 +27,10 @@ import 'package:budget/widgets/openContainerNavigation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 bool premiumPopupEnabled = kIsWeb == false;
-bool tryStoreEnabled = kIsWeb == false && kDebugMode == false;
+bool tryStoreEnabled = kIsWeb == false &&
+    kDebugMode == false &&
+    (getPlatform(ignoreEmulation: true) == PlatformOS.isAndroid ||
+        getPlatform(ignoreEmulation: true) == PlatformOS.isIOS);
 StreamSubscription<List<PurchaseDetails>>? purchaseListener;
 Map<String, ProductDetails> storeProducts = {};
 Map<String, String> productIDs = {
@@ -623,46 +626,50 @@ void listenToPurchaseUpdated({
 Future<Map<String, ProductDetails>> initializeStoreAndPurchases(
     {required BuildContext context, required bool popRouteWithPurchase}) async {
   if (tryStoreEnabled == true) {
-    print("Loading Store");
-    final bool available = await InAppPurchase.instance.isAvailable();
-    if (available) {
-      //Reset any purchases if we can connect to the store, they will be restored if a purchase was made
-      updateSettings("purchaseID", null, updateGlobalState: false);
+    try {
+      print("Loading Store");
+      final bool available = await InAppPurchase.instance.isAvailable();
+      if (available) {
+        //Reset any purchases if we can connect to the store, they will be restored if a purchase was made
+        updateSettings("purchaseID", null, updateGlobalState: false);
 
-      Stream<List<PurchaseDetails>> purchaseUpdated =
-          InAppPurchase.instance.purchaseStream;
-      purchaseListener?.cancel();
-      purchaseListener = purchaseUpdated.listen(
-        (purchaseDetailsList) {
-          listenToPurchaseUpdated(
-            purchaseDetailsList: purchaseDetailsList,
-            context: context,
-            popRouteWithPurchase: popRouteWithPurchase,
-          );
-        },
-        onDone: () {
-          purchaseListener?.cancel();
-          purchaseListener = null;
-        },
-        onError: (error) {
-          print(error);
-          purchaseListener = null;
-        },
-      );
-      final ProductDetailsResponse response = await InAppPurchase.instance
-          .queryProductDetails(productIDs.values.toSet());
-      if (response.notFoundIDs.isNotEmpty) {
-        print("Some products not found...");
-      } else {
-        storeProducts = {
-          for (var product in response.productDetails) product.id: product
-        };
-        print("Products Loaded");
-        print(storeProducts);
+        Stream<List<PurchaseDetails>> purchaseUpdated =
+            InAppPurchase.instance.purchaseStream;
+        purchaseListener?.cancel();
+        purchaseListener = purchaseUpdated.listen(
+          (purchaseDetailsList) {
+            listenToPurchaseUpdated(
+              purchaseDetailsList: purchaseDetailsList,
+              context: context,
+              popRouteWithPurchase: popRouteWithPurchase,
+            );
+          },
+          onDone: () {
+            purchaseListener?.cancel();
+            purchaseListener = null;
+          },
+          onError: (error) {
+            print(error);
+            purchaseListener = null;
+          },
+        );
+        final ProductDetailsResponse response = await InAppPurchase.instance
+            .queryProductDetails(productIDs.values.toSet());
+        if (response.notFoundIDs.isNotEmpty) {
+          print("Some products not found...");
+        } else {
+          storeProducts = {
+            for (var product in response.productDetails) product.id: product
+          };
+          print("Products Loaded");
+          print(storeProducts);
+        }
+        print("Restoring any purchases");
+        await InAppPurchase.instance.restorePurchases();
+        return storeProducts;
       }
-      print("Restoring any purchases");
-      await InAppPurchase.instance.restorePurchases();
-      return storeProducts;
+    } catch (e) {
+      print("Error loading store: $e");
     }
   }
 

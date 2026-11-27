@@ -884,13 +884,19 @@ class _AnimatedProgressState extends State<AnimatedProgress> {
             widget.percent <= 0
         ? 0
         : widget.percent;
+    bool enableAnimation = appStateSettings["animatedBudget"] != false &&
+        appStateSettings["appAnimations"] != AppAnimations.disabled.index;
+    Duration animationDuration =
+        enableAnimation ? Duration(milliseconds: 1500) : Duration.zero;
     return Stack(
       children: [
         AnimatedFractionallySizedBox(
-          duration: Duration(milliseconds: 1500),
+          duration: animationDuration,
           curve: Curves.easeInOutCubic,
           heightFactor: 1,
-          widthFactor: animateIn ? (percent > 100 ? 1 : percent / 100) : 0,
+          widthFactor: (enableAnimation == false || animateIn)
+              ? (percent > 100 ? 1 : percent / 100)
+              : 0,
           child: Stack(
             children: [
               Container(
@@ -902,12 +908,12 @@ class _AnimatedProgressState extends State<AnimatedProgress> {
               // there are no other shared category entries from other users - it is all by the current user
               AnimatedOpacity(
                 opacity: widget.otherPercent >= 99.99999 ? 0 : 1,
-                duration: Duration(milliseconds: 500),
+                duration: enableAnimation ? Duration(milliseconds: 500) : Duration.zero,
                 child: AnimatedFractionallySizedBox(
-                  duration: Duration(milliseconds: 1500),
+                  duration: animationDuration,
                   curve: Curves.easeInOutCubic,
                   heightFactor: 1,
-                  widthFactor: animateIn
+                  widthFactor: (enableAnimation == false || animateIn)
                       ? (widget.otherPercent > 100
                           ? 1
                           : widget.otherPercent / 100)

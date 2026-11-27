@@ -32,11 +32,15 @@ Future<DateTime?> showCustomDatePicker(
   String? confirmText,
 }) async {
   minimizeKeyboard(context);
+  DatePickerEntryMode effectiveEntryMode = initialEntryMode;
+  if (appStateSettings["dateSelectorType"] == "input") {
+    effectiveEntryMode = DatePickerEntryMode.input;
+  }
   return await showDatePicker(
     context: context,
     useRootNavigator: false,
     initialDate: initialDate,
-    initialEntryMode: initialEntryMode,
+    initialEntryMode: effectiveEntryMode,
     firstDate: DateTime(DateTime.now().year - 1000),
     lastDate: DateTime(DateTime.now().year + 1000),
     helpText: helpText,

@@ -1,3 +1,5 @@
+import 'package:budget/widgets/button.dart';
+import 'package:budget/widgets/textInput.dart';
 import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart' hide AppSettings;
 import 'package:budget/pages/aboutPage.dart';
@@ -51,7 +53,7 @@ import 'package:budget/widgets/util/checkWidgetLaunch.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:budget/main.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' hide TextInput;
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:budget/functions.dart';
@@ -695,6 +697,8 @@ class MoreOptionsPagePreferences extends StatelessWidget {
         HeaderHeightSetting(),
         OutlinedIconsSetting(),
         FontPickerSetting(),
+        FontScaleSetting(),
+        LeftHandedSetting(),
         AppAnimationSetting(),
         CountingNumberAnimationSetting(),
         IncreaseTextContrastSetting(),
@@ -712,6 +716,9 @@ class MoreOptionsPagePreferences extends StatelessWidget {
         SettingsHeader(title: "widgets".tr()),
         WidgetSettings(),
         SettingsHeader(title: "formatting".tr()),
+        DateFormatSetting(),
+        DateSelectorTypeSetting(),
+        AutomaticDecimalSetting(),
         NumberFormattingSetting(),
         PercentagePrecisionSetting(),
         Time24HourFormatSetting(),
@@ -1103,26 +1110,77 @@ void openFontPicker(BuildContext context) {
     context,
     PopupFramework(
       title: "font".tr(),
-      child: RadioItems(
-        itemsAreFonts: true,
-        items: [
-          // These values match that of pubspec font family
-          "Avenir",
-          "DMSans",
-          "Metropolis",
-          // SF Pro removed - users on iOS can just select Platform font
-          // Inter is the font family fallback
-          "RobotoCondensed",
-          "Inconsolata",
-          "(Platform)",
+      child: Column(
+        children: [
+          RadioItems(
+            itemsAreFonts: true,
+            items: [
+              // These values match that of pubspec font family
+              "Avenir",
+              "DMSans",
+              "Metropolis",
+              // SF Pro removed - users on iOS can just select Platform font
+              // Inter is the font family fallback
+              "RobotoCondensed",
+              "Inconsolata",
+              "(Platform)",
+              if (appStateSettings["font"] != null &&
+                  !["Avenir", "DMSans", "Metropolis", "RobotoCondensed", "Inconsolata", "(Platform)"]
+                      .contains(appStateSettings["font"]))
+                appStateSettings["font"].toString(),
+            ],
+            initial: appStateSettings["font"].toString(),
+            displayFilter: fontNameDisplayFilter,
+            onChanged: (value) async {
+              updateSettings("font", value, updateGlobalState: true);
+              await Future.delayed(Duration(milliseconds: 50));
+              popRoute(context);
+            },
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 8.0, bottom: 8.0),
+            child: SettingsContainer(
+              title: "Custom Font Name",
+              description: "Enter a custom system or loaded font family",
+              icon: appStateSettings["outlinedIcons"]
+                  ? Icons.edit_outlined
+                  : Icons.edit_rounded,
+              onTap: () {
+                String enteredFont = "";
+                openBottomSheet(
+                  context,
+                  PopupFramework(
+                    title: "Custom Font",
+                    child: Column(
+                      children: [
+                        TextInput(
+                          autoFocus: true,
+                          labelText: "Font Family Name",
+                          initialValue: appStateSettings["font"]?.toString() ?? "",
+                          onChanged: (val) {
+                            enteredFont = val.trim();
+                          },
+                        ),
+                        SizedBox(height: 12),
+                        Button(
+                          label: "Apply Font",
+                          onTap: () {
+                            if (enteredFont.isNotEmpty) {
+                              updateSettings("font", enteredFont,
+                                  updateGlobalState: true);
+                            }
+                            popRoute(context);
+                            popRoute(context);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ],
-        initial: appStateSettings["font"].toString(),
-        displayFilter: fontNameDisplayFilter,
-        onChanged: (value) async {
-          updateSettings("font", value, updateGlobalState: true);
-          await Future.delayed(Duration(milliseconds: 50));
-          popRoute(context);
-        },
       ),
     ),
   );
@@ -1141,6 +1199,219 @@ String fontNameDisplayFilter(String value) {
     return "Inconsolata Monospace";
   }
   return value.toString();
+}
+
+class FontScaleSetting extends StatelessWidget {
+  const FontScaleSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainer(
+      title: "font-scale".tr() == "font-scale" ? "Font Scale" : "font-scale".tr(),
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.format_size_outlined
+          : Icons.format_size_rounded,
+      afterWidget: Tappable(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: 10,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 16, vertical: 10),
+          child: TextFont(
+            text: "${((appStateSettings["fontScale"] ?? 1.0) * 100).toInt()}%",
+            fontSize: 14,
+          ),
+        ),
+      ),
+      onTap: () {
+        openBottomSheet(
+          context,
+          PopupFramework(
+            title: "font-scale".tr() == "font-scale" ? "Font Scale" : "font-scale".tr(),
+            child: RadioItems(
+              items: ["0.8", "0.9", "1.0", "1.1", "1.2", "1.3"],
+              initial: (appStateSettings["fontScale"] ?? 1.0).toStringAsFixed(1),
+              displayFilter: (val) => "${(double.parse(val) * 100).toInt()}%",
+              onChanged: (val) async {
+                updateSettings("fontScale", double.tryParse(val) ?? 1.0,
+                    updateGlobalState: true);
+                popRoute(context);
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class LeftHandedSetting extends StatelessWidget {
+  const LeftHandedSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "left-handed".tr() == "left-handed"
+          ? "Left-Handed Mode"
+          : "left-handed".tr(),
+      description: "left-handed-description".tr() == "left-handed-description"
+          ? "Move action buttons and FABs to the left"
+          : "left-handed-description".tr(),
+      initialValue: appStateSettings["leftHanded"] ?? false,
+      onSwitched: (value) {
+        updateSettings("leftHanded", value, updateGlobalState: true);
+      },
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.pan_tool_outlined
+          : Icons.pan_tool_rounded,
+    );
+  }
+}
+
+class DateFormatSetting extends StatelessWidget {
+  const DateFormatSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    String currentFormat = appStateSettings["dateFormat"] ?? "";
+    return SettingsContainer(
+      title: "date-format".tr() == "date-format"
+          ? "Date Format"
+          : "date-format".tr(),
+      description: "date-format-description".tr() == "date-format-description"
+          ? "Format used to display dates across the app"
+          : "date-format-description".tr(),
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.calendar_month_outlined
+          : Icons.calendar_month_rounded,
+      afterWidget: Tappable(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: 10,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 16, vertical: 10),
+          child: TextFont(
+            text: currentFormat.isEmpty ? "System Default" : currentFormat,
+            fontSize: 14,
+          ),
+        ),
+      ),
+      onTap: () {
+        openBottomSheet(
+          context,
+          PopupFramework(
+            title: "date-format".tr() == "date-format"
+                ? "Date Format"
+                : "date-format".tr(),
+            child: RadioItems(
+              items: [
+                "",
+                "yyyy-MM-dd",
+                "dd/MM/yyyy",
+                "MM/dd/yyyy",
+                "dd.MM.yyyy",
+                "yyyy/MM/dd",
+                "dd-MM-yyyy",
+                "d MMM yyyy",
+                "MMM d, yyyy",
+              ],
+              initial: currentFormat,
+              displayFilter: (val) {
+                if (val.isEmpty) return "System Default";
+                try {
+                  return "$val (${DateFormat(val).format(DateTime.now())})";
+                } catch (_) {
+                  return val;
+                }
+              },
+              onChanged: (val) async {
+                updateSettings("dateFormat", val.isEmpty ? null : val,
+                    updateGlobalState: true);
+                popRoute(context);
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class DateSelectorTypeSetting extends StatelessWidget {
+  const DateSelectorTypeSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    String currentType = appStateSettings["dateSelectorType"] ?? "calendar";
+    return SettingsContainer(
+      title: "date-selector-type".tr() == "date-selector-type"
+          ? "Date Selector Type"
+          : "date-selector-type".tr(),
+      description: "date-selector-type-description".tr() ==
+              "date-selector-type-description"
+          ? "Choose style for date picker dialogs"
+          : "date-selector-type-description".tr(),
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.edit_calendar_outlined
+          : Icons.edit_calendar_rounded,
+      afterWidget: Tappable(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: 10,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 16, vertical: 10),
+          child: TextFont(
+            text: currentType == "input" ? "Text Input" : "Calendar",
+            fontSize: 14,
+          ),
+        ),
+      ),
+      onTap: () {
+        openBottomSheet(
+          context,
+          PopupFramework(
+            title: "date-selector-type".tr() == "date-selector-type"
+                ? "Date Selector Type"
+                : "date-selector-type".tr(),
+            child: RadioItems(
+              items: ["calendar", "input"],
+              initial: currentType,
+              displayFilter: (val) => val == "input" ? "Text Input" : "Calendar",
+              onChanged: (val) async {
+                updateSettings(
+                    "dateSelectorType", val, updateGlobalState: true);
+                popRoute(context);
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class AutomaticDecimalSetting extends StatelessWidget {
+  const AutomaticDecimalSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "automatic-decimal".tr() == "automatic-decimal"
+          ? "Automatic Decimal Placement"
+          : "automatic-decimal".tr(),
+      description: "automatic-decimal-description".tr() ==
+              "automatic-decimal-description"
+          ? "Automatically shifts decimals when typing amounts"
+          : "automatic-decimal-description".tr(),
+      onSwitched: (value) {
+        updateSettings("automaticDecimal", value, updateGlobalState: true);
+      },
+      initialValue: appStateSettings["automaticDecimal"] ?? false,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.pin_outlined
+          : Icons.pin_rounded,
+    );
+  }
 }
 
 class NumberFormattingSetting extends StatelessWidget {

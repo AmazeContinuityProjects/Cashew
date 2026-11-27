@@ -149,6 +149,42 @@ class _ExchangeRatesState extends State<ExchangeRates> {
           ),
         ),
         SliverToBoxAdapter(
+          child: ValueListenableBuilder<bool?>(
+            valueListenable: exchangeRateFetchSuccess,
+            builder: (context, fetchSuccess, _) {
+              if (fetchSuccess != false) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: 15,
+                  end: 15,
+                  top: 8,
+                  bottom: 4,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      appStateSettings["outlinedIcons"]
+                          ? Icons.warning_amber_outlined
+                          : Icons.warning_amber_rounded,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextFont(
+                        text: "exchange-rate-notice-description".tr(),
+                        fontSize: 13,
+                        maxLines: 3,
+                        textColor: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsetsDirectional.only(top: 5),
             child: Row(

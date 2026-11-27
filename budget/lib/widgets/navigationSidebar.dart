@@ -70,7 +70,7 @@ class NavigationSidebar extends StatefulWidget {
 }
 
 class NavigationSidebarState extends State<NavigationSidebar> {
-  int selectedIndex = 0;
+  late int selectedIndex = getFirstEnabledNavbarIndex();
   bool isCalendarOpened = false;
 
   void refreshState() {
@@ -586,9 +586,32 @@ class NavigationSidebarButtonWithNavBarIconData extends StatelessWidget {
           navBarIconsData[navBarIconDataKey]!.navigationIndexedStackIndex ==
               currentPageIndex,
       onTap: () {
-        pageNavigationFrameworkKey.currentState!.changePage(
-            navBarIconsData[navBarIconDataKey]!.navigationIndexedStackIndex,
-            switchNavbar: true);
+        int targetIndex =
+            navBarIconsData[navBarIconDataKey]!.navigationIndexedStackIndex;
+        if (targetIndex == currentPageIndex) {
+          if (targetIndex == 0)
+            homePageStateKey.currentState?.scrollToTop();
+          if (targetIndex == 1)
+            transactionsListPageStateKey.currentState?.scrollToTop();
+          if (targetIndex == 2)
+            budgetsListPageStateKey.currentState?.scrollToTop();
+          if (targetIndex == 3)
+            settingsPageStateKey.currentState?.scrollToTop();
+          if (targetIndex == 5)
+            subscriptionsPageStateKey.currentState?.scrollToTop();
+          if (targetIndex == 7)
+            walletDetailsAllSpendingPageStateKey.currentState?.scrollToTop();
+          if (targetIndex == 14)
+            objectivesListPageStateKey.currentState?.scrollToTop();
+          if (targetIndex == 16)
+            upcomingOverdueTransactionsStateKey.currentState?.scrollToTop();
+          if (targetIndex == 17)
+            creditDebtTransactionsKey.currentState?.scrollToTop();
+        } else {
+          pageNavigationFrameworkKey.currentState!.changePage(
+              targetIndex,
+              switchNavbar: true);
+        }
       },
       iconScale: navBarIconsData[navBarIconDataKey]?.iconScale ?? 1,
     );
