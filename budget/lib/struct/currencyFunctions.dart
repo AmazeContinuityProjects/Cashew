@@ -115,11 +115,23 @@ double? amountRatioFromToCurrency(
 String getCurrencyString(AllWallets allWallets, {String? currencyKey}) {
   String? selectedWalletCurrency =
       allWallets.indexedByPk[appStateSettings["selectedWalletPk"]]?.currency;
-  return currencyKey != null
-      ? (currenciesJSON[currencyKey]?["Symbol"] ?? "")
-      : selectedWalletCurrency == null
-          ? ""
-          : (currenciesJSON[selectedWalletCurrency]?["Symbol"] ?? "");
+  String? key = currencyKey ?? selectedWalletCurrency;
+  if (key == null) return "";
+  if (appStateSettings["useCurrencyCode"] == true ||
+      appStateSettings["currencyNumberFormat"] == "code") {
+    return key.toUpperCase();
+  }
+  return currenciesJSON[key]?["Symbol"] ?? "";
+}
+
+String getCurrencySymbol(String? currencyKey) {
+  if (currencyKey == null) return "";
+  return currenciesJSON[currencyKey]?["Symbol"] ?? "";
+}
+
+String getCurrencyCode(String? currencyKey) {
+  if (currencyKey == null) return "";
+  return currencyKey.toUpperCase();
 }
 
 double getCurrencyExchangeRate(

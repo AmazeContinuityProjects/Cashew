@@ -222,6 +222,11 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "searchTransactionsSetFiltersString": null,
     "allSpendingSetFiltersString": null,
     "transactionsListPageSetFiltersString": null,
+    "promptForUpcomingTransactionAmountWhenPaid": false,
+    "promptUpcomingAmount": false,
+    "useCurrencyCode": false,
+    "currencyNumberFormat": "symbol", // "symbol", "code"
+    "numberFormatPreset": "standard",
     "increaseTextContrast": false,
     "customNumberFormat": false,
     "numberFormatDelimiter": ",",

@@ -160,3 +160,40 @@ Map<String, NavBarIconData> getNavBarIconsData() {
     ),
   };
 }
+
+List<String> selectableNavBarShortcutKeys = [
+  "home",
+  "transactions",
+  "budgets",
+  "goals",
+  "allSpending",
+  "subscriptions",
+  "scheduled",
+  "loans",
+];
+
+List<String> getSelectableNavBarShortcutKeys() => selectableNavBarShortcutKeys;
+
+String getNavBarShortcutKey(int index) => "customNavBarShortcut$index";
+
+String getNavBarShortcutValue(int index) {
+  String key = getNavBarShortcutKey(index);
+  return appStateSettings[key] ??
+      (index == 0
+          ? "home"
+          : index == 1
+              ? "transactions"
+              : "budgets");
+}
+
+void setNavBarShortcutValue(int index, String navBarIconKey,
+    {bool updateDatabase = false}) {
+  String key = getNavBarShortcutKey(index);
+  appStateSettings[key] = navBarIconKey;
+  if (updateDatabase) {
+    try {
+      updateSettings(key, navBarIconKey, updateGlobalState: true)
+          .catchError((_) => false);
+    } catch (_) {}
+  }
+}

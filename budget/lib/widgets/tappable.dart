@@ -17,6 +17,8 @@ class Tappable extends StatelessWidget {
     this.type = MaterialType.canvas,
     required this.child,
     this.onLongPress,
+    this.onSecondaryTap,
+    this.onSecondaryTapUp,
     this.hasOpacity = true,
     this.disable = false,
   }) : super(key: key);
@@ -29,6 +31,8 @@ class Tappable extends StatelessWidget {
   final Widget child;
   final MaterialType type;
   final VoidCallback? onLongPress;
+  final VoidCallback? onSecondaryTap;
+  final GestureTapUpCallback? onSecondaryTapUp;
   final bool hasOpacity;
   final bool disable;
 
@@ -66,17 +70,20 @@ class Tappable extends StatelessWidget {
         onHighlightChanged: onHighlightChanged,
         child: child,
         onLongPress: onLongPress,
+        onSecondaryTap: onSecondaryTap ?? onLongPress,
+        onSecondaryTapUp: onSecondaryTapUp,
       ),
     );
-    if (!kIsWeb && onLongPress != null) {
-      return tappable;
-    }
 
     Future<void> _onPointerDown(PointerDownEvent event) async {
       // Check if right mouse button clicked
       if (event.kind == PointerDeviceKind.mouse &&
           event.buttons == kSecondaryMouseButton) {
-        if (onLongPress != null) onLongPress!();
+        if (onSecondaryTap != null) {
+          onSecondaryTap!();
+        } else if (onLongPress != null) {
+          onLongPress!();
+        }
       }
     }
 

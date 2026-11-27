@@ -5,6 +5,7 @@ import 'package:budget/widgets/navigationSidebar.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textWidgets.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -105,10 +106,22 @@ class _ContextMenuRegionState extends State<ContextMenuRegion> {
         setState(() {
           position = e.position;
         });
+        if (e.kind == PointerDeviceKind.mouse &&
+            e.buttons == kSecondaryMouseButton) {
+          show();
+        }
       },
-      child: widget.tappableBuilder(() {
-        show();
-      }),
+      child: GestureDetector(
+        onSecondaryTapUp: (TapUpDetails details) {
+          setState(() {
+            position = details.globalPosition;
+          });
+          show();
+        },
+        child: widget.tappableBuilder(() {
+          show();
+        }),
+      ),
     );
   }
 }

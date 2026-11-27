@@ -18,6 +18,7 @@ import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/defaultPreferences.dart';
 import 'package:budget/struct/languageMap.dart';
 import 'package:budget/struct/navBarIconsData.dart';
+import 'package:budget/widgets/bottomNavBar.dart';
 import 'package:budget/widgets/animatedExpanded.dart';
 import 'package:budget/widgets/dropdownSelect.dart';
 import 'package:budget/widgets/exportDB.dart';
@@ -699,6 +700,8 @@ class MoreOptionsPagePreferences extends StatelessWidget {
         FontPickerSetting(),
         FontScaleSetting(),
         LeftHandedSetting(),
+        NetTotalStyleSetting(),
+        EditNavBarTabsSetting(),
         AppAnimationSetting(),
         CountingNumberAnimationSetting(),
         IncreaseTextContrastSetting(),
@@ -719,6 +722,7 @@ class MoreOptionsPagePreferences extends StatelessWidget {
         DateFormatSetting(),
         DateSelectorTypeSetting(),
         AutomaticDecimalSetting(),
+        CurrencyNumberFormatSetting(),
         NumberFormattingSetting(),
         PercentagePrecisionSetting(),
         Time24HourFormatSetting(),
@@ -1268,6 +1272,107 @@ class LeftHandedSetting extends StatelessWidget {
   }
 }
 
+class NetTotalStyleSetting extends StatelessWidget {
+  const NetTotalStyleSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "net-totals-colorful".tr() == "net-totals-colorful"
+          ? "Colorful Net Totals"
+          : "net-totals-colorful".tr(),
+      description: "net-totals-colorful-description".tr() ==
+              "net-totals-colorful-description"
+          ? "Color positive net totals green and negative red"
+          : "net-totals-colorful-description".tr(),
+      onSwitched: (value) {
+        updateSettings("netTotalsColorful", value, updateGlobalState: true);
+      },
+      initialValue: appStateSettings["netTotalsColorful"] ?? false,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.palette_outlined
+          : Icons.palette_rounded,
+    );
+  }
+}
+
+class EditNavBarTabsSetting extends StatelessWidget {
+  const EditNavBarTabsSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainer(
+      title: "navigation-bar-tabs".tr() == "navigation-bar-tabs"
+          ? "Navigation Bar Tabs"
+          : "navigation-bar-tabs".tr(),
+      description: "customize-navigation-bar-shortcuts".tr() ==
+              "customize-navigation-bar-shortcuts"
+          ? "Customize bottom navigation shortcuts"
+          : "customize-navigation-bar-shortcuts".tr(),
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.view_column_outlined
+          : Icons.view_column_rounded,
+      onTap: () {
+        openBottomSheet(
+          context,
+          PopupFramework(
+            title: "navigation-bar-tabs".tr() == "navigation-bar-tabs"
+                ? "Navigation Bar Tabs"
+                : "navigation-bar-tabs".tr(),
+            child: EditNavBarTabsPopup(),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class EditNavBarTabsPopup extends StatefulWidget {
+  const EditNavBarTabsPopup({super.key});
+
+  @override
+  State<EditNavBarTabsPopup> createState() => _EditNavBarTabsPopupState();
+}
+
+class _EditNavBarTabsPopupState extends State<EditNavBarTabsPopup> {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (int i = 0; i < 3; i++) ...[
+          Builder(builder: (context) {
+            String shortcutKey = getNavBarShortcutKey(i);
+            String currentVal = getNavBarShortcutValue(i);
+            NavBarIconData? iconData = navBarIconsData[currentVal];
+            return Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 8.0),
+              child: SettingsContainer(
+                title: "${"tab".tr() == "tab" ? "Tab" : "tab".tr()} ${i + 1}",
+                description: iconData?.label.tr().capitalizeFirst ?? currentVal,
+                icon: iconData?.iconData ?? Icons.star,
+                onTap: () async {
+                  dynamic result = await openBottomSheet(
+                    context,
+                    PopupFramework(
+                      title: "select-shortcut".tr(),
+                      child: SelectNavBarShortcutPopup(
+                        shortcutAppSettingKey: shortcutKey,
+                      ),
+                    ),
+                  );
+                  if (result == true || result == null) {
+                    setState(() {});
+                  }
+                },
+              ),
+            );
+          }),
+        ],
+      ],
+    );
+  }
+}
+
 class DateFormatSetting extends StatelessWidget {
   const DateFormatSetting({super.key});
 
@@ -1410,6 +1515,67 @@ class AutomaticDecimalSetting extends StatelessWidget {
       icon: appStateSettings["outlinedIcons"]
           ? Icons.pin_outlined
           : Icons.pin_rounded,
+    );
+  }
+}
+
+class CurrencyNumberFormatSetting extends StatelessWidget {
+  const CurrencyNumberFormatSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    String current = (appStateSettings["useCurrencyCode"] == true ||
+            appStateSettings["currencyNumberFormat"] == "code")
+        ? "code"
+        : "symbol";
+    return SettingsContainer(
+      title: "currency-format".tr() == "currency-format"
+          ? "Currency Format"
+          : "currency-format".tr(),
+      description: "currency-format-description".tr() ==
+              "currency-format-description"
+          ? "Display currency as symbol or 3-letter currency code"
+          : "currency-format-description".tr(),
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.currency_exchange_outlined
+          : Icons.currency_exchange_rounded,
+      afterWidget: Tappable(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: 10,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 16, vertical: 10),
+          child: TextFont(
+            text: current == "code" ? "Currency Code" : "Currency Symbol",
+            fontSize: 14,
+          ),
+        ),
+      ),
+      onTap: () {
+        openBottomSheet(
+          context,
+          PopupFramework(
+            title: "currency-format".tr() == "currency-format"
+                ? "Currency Format"
+                : "currency-format".tr(),
+            child: RadioItems(
+              items: ["symbol", "code"],
+              initial: current,
+              displayFilter: (val) => val == "code"
+                  ? "Currency Code (e.g. USD)"
+                  : "Currency Symbol (e.g. \$)",
+              onChanged: (val) async {
+                bool useCode = val == "code";
+                updateSettings("currencyNumberFormat", val,
+                    updateGlobalState: true);
+                updateSettings("useCurrencyCode", useCode,
+                    updateGlobalState: true);
+                popRoute(context);
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1671,7 +1837,38 @@ class _CustomNumberFormatPopupState extends State<CustomNumberFormatPopup> {
             text: formattedNumber,
           ),
         ),
-        SizedBox(height: 30),
+        SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: 16.0),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final preset in numberFormatPresets)
+                ChoiceChip(
+                  label: TextFont(text: preset.label, fontSize: 13),
+                  selected: customDelimiter == preset.delimiter &&
+                      customDecimal == preset.decimal,
+                  onSelected: (selected) {
+                    if (selected) {
+                      if (widget.onChangeAnyOption != null) {
+                        widget.onChangeAnyOption!();
+                      }
+                      setState(() {
+                        customDelimiter = preset.delimiter;
+                        customDecimal = preset.decimal;
+                      });
+                      updateSettings("numberFormatDelimiter", preset.delimiter,
+                          updateGlobalState: false);
+                      updateSettings("numberFormatDecimal", preset.decimal,
+                          updateGlobalState: false);
+                    }
+                  },
+                ),
+            ],
+          ),
+        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

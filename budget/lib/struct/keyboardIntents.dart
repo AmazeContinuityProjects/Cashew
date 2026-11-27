@@ -10,6 +10,9 @@ bool isFocusedOnEditableText() {
       focusContext.findAncestorWidgetOfExactType<EditableText>() != null;
 }
 
+VoidCallback? globalDeleteAction;
+ValueChanged<String>? globalNumpadAction;
+
 class GlobalKeyboardAction<T extends Intent> extends Action<T> {
   GlobalKeyboardAction(this.onInvokeCallback);
   final Object? Function(T intent) onInvokeCallback;
@@ -38,6 +41,30 @@ Map<Type, Action<Intent>> keyboardIntents = {
       else
         pageNavigationFrameworkKey.currentState!
             .changePage(getFirstEnabledNavbarIndex(), switchNavbar: true);
+      return null;
+    },
+  ),
+  BackIntent: GlobalKeyboardAction<BackIntent>(
+    (BackIntent intent) {
+      if (navigatorKey.currentState!.canPop()) {
+        navigatorKey.currentState!.pop();
+      }
+      return null;
+    },
+  ),
+  DeleteIntent: GlobalKeyboardAction<DeleteIntent>(
+    (DeleteIntent intent) {
+      if (globalDeleteAction != null) {
+        globalDeleteAction!();
+      }
+      return null;
+    },
+  ),
+  NumpadDigitIntent: GlobalKeyboardAction<NumpadDigitIntent>(
+    (NumpadDigitIntent intent) {
+      if (globalNumpadAction != null) {
+        globalNumpadAction!(intent.digit);
+      }
       return null;
     },
   ),
@@ -79,8 +106,27 @@ Map<Type, Action<Intent>> keyboardIntents = {
   ),
 };
 
+final Map<LogicalKeyboardKey, String> numpadKeyMap = {
+  LogicalKeyboardKey.numpad0: "0",
+  LogicalKeyboardKey.numpad1: "1",
+  LogicalKeyboardKey.numpad2: "2",
+  LogicalKeyboardKey.numpad3: "3",
+  LogicalKeyboardKey.numpad4: "4",
+  LogicalKeyboardKey.numpad5: "5",
+  LogicalKeyboardKey.numpad6: "6",
+  LogicalKeyboardKey.numpad7: "7",
+  LogicalKeyboardKey.numpad8: "8",
+  LogicalKeyboardKey.numpad9: "9",
+  LogicalKeyboardKey.numpadDecimal: ".",
+};
+
 Map<ShortcutActivator, Intent> shortcuts = {
   LogicalKeySet(LogicalKeyboardKey.escape): const EscapeIntent(),
+  LogicalKeySet(LogicalKeyboardKey.alt, LogicalKeyboardKey.arrowLeft):
+      const BackIntent(),
+  LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyW):
+      const BackIntent(),
+  LogicalKeySet(LogicalKeyboardKey.delete): const DeleteIntent(),
   LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.digit1):
       const Digit1Intent(),
   LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.digit2):
@@ -89,10 +135,25 @@ Map<ShortcutActivator, Intent> shortcuts = {
       const Digit3Intent(),
   LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.digit4):
       const Digit4Intent(),
+  for (final entry in numpadKeyMap.entries)
+    LogicalKeySet(entry.key): NumpadDigitIntent(entry.value),
 };
 
 class EscapeIntent extends Intent {
   const EscapeIntent();
+}
+
+class BackIntent extends Intent {
+  const BackIntent();
+}
+
+class DeleteIntent extends Intent {
+  const DeleteIntent();
+}
+
+class NumpadDigitIntent extends Intent {
+  final String digit;
+  const NumpadDigitIntent(this.digit);
 }
 
 class Digit1Intent extends Intent {
@@ -109,4 +170,52 @@ class Digit3Intent extends Intent {
 
 class Digit4Intent extends Intent {
   const Digit4Intent();
+}
+
+Map<ShortcutActivator, VoidCallback> getPageKeyboardShortcuts({
+  required BuildContext context,
+  VoidCallback? onBack,
+  VoidCallback? onDelete,
+  ValueChanged<String>? onNumpadInput,
+}) {
+  return {
+    const SingleActivator(LogicalKeyboardKey.escape): () {
+      if (isFocusedOnEditableText()) return;
+      if (onBack != null) {
+        onBack();
+      } else if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    },
+    const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): () {
+      if (isFocusedOnEditableText()) return;
+      if (onBack != null) {
+        onBack();
+      } else if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    },
+    const SingleActivator(LogicalKeyboardKey.keyW, control: true): () {
+      if (isFocusedOnEditableText()) return;
+      if (onBack != null) {
+        onBack();
+      } else if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    },
+    const SingleActivator(LogicalKeyboardKey.delete): () {
+      if (isFocusedOnEditableText()) return;
+      if (onDelete != null) onDelete();
+    },
+    for (final entry in numpadKeyMap.entries)
+      SingleActivator(entry.key): () {
+        final digit = entry.value;
+        if (isFocusedOnEditableText()) return;
+        if (onNumpadInput != null) {
+          onNumpadInput(digit);
+        } else if (globalNumpadAction != null) {
+          globalNumpadAction!(digit);
+        }
+      },
+  };
 }

@@ -261,6 +261,11 @@ String convertToMoney(AllWallets allWallets, double amount,
                 "")
             .toUpperCase();
   }
+  if (currencyName != null &&
+      symbol != null &&
+      symbol.trim() == currencyName.trim()) {
+    currencyName = null;
+  }
 
   if (useCustomNumberFormat) {
     formatOutput = formatOutputWithNewDelimiterAndDecimal(
@@ -320,16 +325,48 @@ String formatOutputWithNewDelimiterAndDecimal({
     input = input.replaceRange(0, 1, "");
     negativeSign = "-";
   }
+  String symbolSpacing = symbol.length > 1 ? " " : "";
   if (appStateSettings["numberFormatCurrencyFirst"] == false) {
     return negativeSign +
         input +
-        (symbol.length > 0 ? "  " : "") +
+        (symbol.length > 0 ? (symbol.length > 1 ? " " : "  ") : "") +
         symbol +
         (currencyName ?? "");
   } else {
-    return negativeSign + symbol + input + (currencyName ?? "");
+    return negativeSign + symbol + symbolSpacing + input + (currencyName ?? "");
   }
 }
+
+class NumberFormatPreset {
+  final String label;
+  final String delimiter;
+  final String decimal;
+  final String example;
+
+  const NumberFormatPreset({
+    required this.label,
+    required this.delimiter,
+    required this.decimal,
+    required this.example,
+  });
+}
+
+const List<NumberFormatPreset> numberFormatPresets = [
+  NumberFormatPreset(
+      label: "1,234.56", delimiter: ",", decimal: ".", example: "1,234.56"),
+  NumberFormatPreset(
+      label: "1.234,56", delimiter: ".", decimal: ",", example: "1.234,56"),
+  NumberFormatPreset(
+      label: "1 234,56", delimiter: " ", decimal: ",", example: "1 234,56"),
+  NumberFormatPreset(
+      label: "1 234.56", delimiter: " ", decimal: ".", example: "1 234.56"),
+  NumberFormatPreset(
+      label: "1'234.56", delimiter: "'", decimal: ".", example: "1'234.56"),
+  NumberFormatPreset(
+      label: "1234.56", delimiter: "", decimal: ".", example: "1234.56"),
+  NumberFormatPreset(
+      label: "1234,56", delimiter: "", decimal: ",", example: "1234,56"),
+];
 
 List<String> localizedMonthNames = [];
 initializeLocalizedMonthNames() {

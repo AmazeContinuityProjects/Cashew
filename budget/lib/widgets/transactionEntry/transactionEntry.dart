@@ -738,6 +738,12 @@ class TransactionEntry extends StatelessWidget {
                             onLongPress: () {
                               selectTransaction(transaction, selected, true);
                             },
+                            onSecondaryTap: () {
+                              selectTransaction(transaction, selected, true);
+                            },
+                            onSecondaryTapUp: (_) {
+                              selectTransaction(transaction, selected, true);
+                            },
                             onTap: () async {
                               openContainer();
                             },

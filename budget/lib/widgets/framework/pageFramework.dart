@@ -13,6 +13,7 @@ import 'package:budget/widgets/textWidgets.dart';
 import 'package:budget/widgets/transactionEntry/swipeToSelectTransactions.dart';
 import 'package:flutter/material.dart';
 import 'package:budget/colors.dart';
+import 'package:budget/struct/keyboardIntents.dart';
 import 'package:budget/widgets/pullDownToRefreshSync.dart';
 import 'package:flutter/services.dart';
 
@@ -783,15 +784,29 @@ class PageFrameworkState extends State<PageFramework>
       },
     );
 
+    Widget frameworkContent;
     if (backButtonEnabled == false) {
-      return PullDownToRefreshSync(
+      frameworkContent = PullDownToRefreshSync(
         child: childListener,
         scrollController: _scrollController,
         checkEnabled: () => widget.dragDownToDismissEnabled != false,
       );
     } else {
-      return childListener;
+      frameworkContent = childListener;
     }
+
+    return CallbackShortcuts(
+      bindings: getPageKeyboardShortcuts(
+        context: context,
+        onBack: widget.backButton && widget.onBackButton != null
+            ? widget.onBackButton
+            : null,
+      ),
+      child: Focus(
+        autofocus: true,
+        child: frameworkContent,
+      ),
+    );
   }
 }
 

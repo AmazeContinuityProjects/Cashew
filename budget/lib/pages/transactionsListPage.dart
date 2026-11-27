@@ -360,7 +360,37 @@ class TransactionsSettings extends StatelessWidget {
         ShowTransactionsBalanceTransferTabSettingToggle(),
         ShowTransactionTimeSettingToggle(),
         SubcategoryIconSettingToggle(),
+        PromptUpcomingAmountSettingToggle(),
       ],
+    );
+  }
+}
+
+class PromptUpcomingAmountSettingToggle extends StatelessWidget {
+  const PromptUpcomingAmountSettingToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "prompt-amount-when-paid".tr() == "prompt-amount-when-paid"
+          ? "Prompt For Amount When Paid"
+          : "prompt-amount-when-paid".tr(),
+      description: "prompt-amount-when-paid-description".tr() ==
+              "prompt-amount-when-paid-description"
+          ? "Ask for the transaction amount when marking upcoming items paid"
+          : "prompt-amount-when-paid-description".tr(),
+      onSwitched: (value) {
+        updateSettings("promptForUpcomingTransactionAmountWhenPaid", value,
+            updateGlobalState: true);
+        updateSettings("promptUpcomingAmount", value, updateGlobalState: false);
+      },
+      initialValue:
+          appStateSettings["promptForUpcomingTransactionAmountWhenPaid"] ??
+              appStateSettings["promptUpcomingAmount"] ??
+              false,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.price_change_outlined
+          : Icons.price_change_rounded,
     );
   }
 }
