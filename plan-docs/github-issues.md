@@ -2,15 +2,15 @@
 
 **Repository:** `AmazeContinuityProjects/Cashew`  
 **GitHub Project:** [Cashew Clean-Room Roadmap](https://github.com/orgs/AmazeContinuityProjects/projects/3)  
-**Total Issues:** 175 (**Open:** 113, **Closed:** 62)
+**Total Issues:** 175 (**Open:** 109, **Closed:** 66)
 
 ## Milestones (Phases 0–4)
 
 | Milestone | Open | Closed | Total | URL |
 |---|---:|---:|---:|---|
 | Phase 0: Unblock Build & Critical Correctness | 1 | 10 | 11 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/1](https://github.com/AmazeContinuityProjects/Cashew/milestone/1) |
-| Phase 1: Quick Wins & Desktop Ergonomics | 37 | 36 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
-| Phase 2: Medium Features & Schema Migrations | 37 | 13 | 50 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/3](https://github.com/AmazeContinuityProjects/Cashew/milestone/3) |
+| Phase 1: Quick Wins & Desktop Ergonomics | 35 | 38 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
+| Phase 2: Medium Features & Schema Migrations | 35 | 15 | 50 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/3](https://github.com/AmazeContinuityProjects/Cashew/milestone/3) |
 | Phase 3: Large Features, Performance & Architecture | 32 | 1 | 33 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/4](https://github.com/AmazeContinuityProjects/Cashew/milestone/4) |
 | Phase 4: Platform-Scoped & Blocked Items | 6 | 2 | 8 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/5](https://github.com/AmazeContinuityProjects/Cashew/milestone/5) |
 
@@ -89,12 +89,12 @@
 | #69 | CLOSED | Phase 1 | [v6.0.0] Add Transaction row entry interactions setting (rowEntryInteraction) | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/69](https://github.com/AmazeContinuityProjects/Cashew/issues/69) |
 | #70 | CLOSED | Phase 2 | [v6.0.0] Selectable items bottom sheet in Add Transaction (>3 items) | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/70](https://github.com/AmazeContinuityProjects/Cashew/issues/70) |
 | #71 | CLOSED | Phase 2 | [v6.0.0] Swipe between dates in Add Transaction | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/71](https://github.com/AmazeContinuityProjects/Cashew/issues/71) |
-| #72 | OPEN | Phase 2 | [v6.0.0] Add Bi-weekly and quarterly repeat options to BudgetReoccurence | `v6.0.0`, `phase-2`, `database`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/72](https://github.com/AmazeContinuityProjects/Cashew/issues/72) |
-| #73 | OPEN | Phase 1 | [v6.0.0] Add Excluded from totals filter | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/73](https://github.com/AmazeContinuityProjects/Cashew/issues/73) |
+| #72 | CLOSED | Phase 2 | [v6.0.0] Add Bi-weekly and quarterly repeat options to BudgetReoccurence | `v6.0.0`, `phase-2`, `database`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/72](https://github.com/AmazeContinuityProjects/Cashew/issues/72) |
+| #73 | CLOSED | Phase 1 | [v6.0.0] Add Excluded from totals filter | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/73](https://github.com/AmazeContinuityProjects/Cashew/issues/73) |
 | #74 | CLOSED | Phase 1 | [v6.0.0] Support advanced search operators ("and", "&&", "or", "\|\|") | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/74](https://github.com/AmazeContinuityProjects/Cashew/issues/74) |
 | #75 | CLOSED | Phase 1 | [v6.0.0] Sort transactions in Search & monthly list | `v6.0.0`, `v6.5.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/75](https://github.com/AmazeContinuityProjects/Cashew/issues/75) |
-| #76 | OPEN | Phase 2 | [v6.0.0] Bulk edit include/exclude & note on selected transactions | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/76](https://github.com/AmazeContinuityProjects/Cashew/issues/76) |
-| #77 | OPEN | Phase 1 | [v6.0.0] Evaluate partial calculation & copy/paste calculations in amount popup | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/77](https://github.com/AmazeContinuityProjects/Cashew/issues/77) |
+| #76 | CLOSED | Phase 2 | [v6.0.0] Bulk edit include/exclude & note on selected transactions | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/76](https://github.com/AmazeContinuityProjects/Cashew/issues/76) |
+| #77 | CLOSED | Phase 1 | [v6.0.0] Evaluate partial calculation & copy/paste calculations in amount popup | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/77](https://github.com/AmazeContinuityProjects/Cashew/issues/77) |
 | #78 | OPEN | Phase 2 | [v6.0.0] Add dedicated Balance Transfer & Correct Total Balance pages | `v6.0.0`, `v6.5.0`, `v6.7.2`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/78](https://github.com/AmazeContinuityProjects/Cashew/issues/78) |
 | #79 | OPEN | Phase 2 | [v6.0.0] Implement Pages Framework & Page Info section | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/79](https://github.com/AmazeContinuityProjects/Cashew/issues/79) |
 | #80 | OPEN | Phase 2 | [v6.0.0] Add Subscription page graph visual | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/80](https://github.com/AmazeContinuityProjects/Cashew/issues/80) |
