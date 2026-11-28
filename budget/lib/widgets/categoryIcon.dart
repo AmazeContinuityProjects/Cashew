@@ -56,6 +56,13 @@ class CategoryIcon extends StatelessWidget {
   final double emojiScale;
 
   Widget categoryIconWidget(context, TransactionCategory? category) {
+    double computedBorderRadius = borderRadius;
+    if (appStateSettings["categoryIconShape"] == "circle") {
+      computedBorderRadius = 1000;
+    } else if (appStateSettings["categoryIconShape"] == "square") {
+      computedBorderRadius = 4;
+    }
+
     Widget child = Column(
       children: [
         Stack(
@@ -83,7 +90,7 @@ class CategoryIcon extends StatelessWidget {
                         width: 3,
                       ),
                       borderRadius: BorderRadiusDirectional.all(
-                          Radius.circular(borderRadius)),
+                          Radius.circular(computedBorderRadius)),
                     )
                   : BoxDecoration(
                       border: Border.all(
@@ -91,7 +98,7 @@ class CategoryIcon extends StatelessWidget {
                         width: 0,
                       ),
                       borderRadius: BorderRadiusDirectional.all(
-                          Radius.circular(borderRadius)),
+                          Radius.circular(computedBorderRadius)),
                     ),
               child: Tappable(
                 color: noBackground && category != null
@@ -128,7 +135,9 @@ class CategoryIcon extends StatelessWidget {
                             ),
                           );
                       },
-                borderRadius: borderRadius - 3,
+                borderRadius: computedBorderRadius > 3
+                    ? computedBorderRadius - 3
+                    : 0,
                 child: Center(
                   child: (category?.emojiIconName == null &&
                           category != null &&

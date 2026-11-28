@@ -27,6 +27,7 @@ import 'package:flutter/material.dart' hide SliverReorderableList;
 import 'package:flutter/services.dart' hide TextInput;
 import 'package:budget/widgets/editRowEntry.dart';
 import 'package:budget/modified/reorderable_list.dart';
+import 'package:budget/widgets/selectCategoryIconPack.dart';
 
 class EditCategoriesPage extends StatefulWidget {
   EditCategoriesPage({
@@ -95,17 +96,23 @@ class _EditCategoriesPageState extends State<EditCategoriesPage> {
                   ),
                 ),
               ),
-              // DropdownItemMenu(
-              //   id: "settings",
-              //   label: "settings".tr(),
-              //   icon: appStateSettings["outlinedIcons"]
-              //       ? Icons.more_vert_outlined
-              //       : Icons.more_vert_rounded,
-              //   action: () => openBottomSheet(
-              //     context,
-              //     PopupFramework(hasPadding: false, child: CategorySettings()),
-              //   ),
-              // ),
+              DropdownItemMenu(
+                id: "category-settings",
+                label: "settings".tr(),
+                icon: appStateSettings["outlinedIcons"]
+                    ? Icons.more_vert_outlined
+                    : Icons.more_vert_rounded,
+                action: () => openBottomSheet(
+                  context,
+                  PopupFramework(
+                    title: "category-settings".tr() == "category-settings"
+                        ? "Category Style"
+                        : "category-settings".tr(),
+                    hasPadding: false,
+                    child: const CategorySettings(),
+                  ),
+                ),
+              ),
             ],
           ),
         ],
@@ -849,7 +856,6 @@ class CategorySettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //return CategoryIconPackSelection();
-    return SizedBox.shrink();
+    return const CategoryIconPackSelection();
   }
 }

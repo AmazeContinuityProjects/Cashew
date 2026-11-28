@@ -33,6 +33,7 @@ import 'package:budget/pages/editWalletsPage.dart';
 import 'package:budget/pages/notificationsPage.dart';
 import 'package:budget/pages/subscriptionsPage.dart';
 import 'package:budget/widgets/accountAndBackup.dart';
+import 'package:budget/widgets/reorderableEnabledDisabledSliverList.dart';
 import 'package:budget/widgets/importDB.dart';
 import 'package:budget/widgets/navigationFramework.dart';
 import 'package:budget/widgets/notificationsSettings.dart';
@@ -113,6 +114,18 @@ class MoreActionsPageState extends State<MoreActionsPage> {
                     openUrl("https://cashewapp.web.app/faq.html");
                   },
                 ),
+              DropdownItemMenu(
+                id: "customize-more-page",
+                label: "customize-more-page".tr() == "customize-more-page"
+                    ? "Customize More Page"
+                    : "customize-more-page".tr(),
+                icon: appStateSettings["outlinedIcons"]
+                    ? Icons.tune_outlined
+                    : Icons.tune_rounded,
+                action: () {
+                  pushRoute(context, const EditMorePage());
+                },
+              ),
             ],
           ),
         ],
@@ -193,14 +206,15 @@ class MorePages extends StatelessWidget {
               //     ),
               //   ),
               // ),
-              Expanded(
-                child: SettingsContainerOpenPage(
-                  openPage: AboutPage(),
-                  title: "about-app".tr(namedArgs: {"app": globalAppName}),
-                  icon: navBarIconsData["about"]!.iconData,
-                  isOutlined: true,
+              if (appStateSettings["showAboutAppShortcut"] ?? true)
+                Expanded(
+                  child: SettingsContainerOpenPage(
+                    openPage: AboutPage(),
+                    title: "about-app".tr(namedArgs: {"app": globalAppName}),
+                    icon: navBarIconsData["about"]!.iconData,
+                    isOutlined: true,
+                  ),
                 ),
-              ),
               Expanded(
                 child: Padding(
                   padding: EdgeInsetsDirectional.symmetric(
@@ -2286,4 +2300,243 @@ List<String> getWeekdayNames() {
   }
 
   return localizedWeekdayNames;
+}
+
+class EditMorePage extends StatefulWidget {
+  const EditMorePage({super.key});
+
+  @override
+  State<EditMorePage> createState() => _EditMorePageState();
+}
+
+class _EditMorePageState extends State<EditMorePage> {
+  late List<String> itemKeys;
+  late Map<String, ReorderableEnabledDisabledItem> itemsMap;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadItems();
+  }
+
+  void _loadItems() {
+    List<dynamic> savedOrder = appStateSettings["morePageCardOrder"] ?? [];
+    List<String> defaultKeys = [
+      "settings",
+      "allSpending",
+      "about",
+      "feedback",
+      "billSplitter",
+      "notifications",
+      "subscriptions",
+      "scheduled",
+      "goals",
+      "loans",
+      "accounts",
+      "budgets",
+      "categories",
+    ];
+
+    List<String> merged = [];
+    for (var k in savedOrder) {
+      if (defaultKeys.contains(k.toString()) && !merged.contains(k.toString())) {
+        merged.add(k.toString());
+      }
+    }
+    for (var k in defaultKeys) {
+      if (!merged.contains(k)) {
+        merged.add(k);
+      }
+    }
+
+    itemKeys = merged;
+
+    itemsMap = {
+      "settings": ReorderableEnabledDisabledItem(
+        id: "settings",
+        name: navBarIconsData["settings"]!.labelLong.tr(),
+        icon: navBarIconsData["settings"]!.iconData,
+        isEnabled: appStateSettings["showSettingsShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showSettingsShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "allSpending": ReorderableEnabledDisabledItem(
+        id: "allSpending",
+        name: navBarIconsData["allSpending"]!.labelLong.tr(),
+        icon: navBarIconsData["allSpending"]!.iconData,
+        isEnabled: appStateSettings["showAllSpendingShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showAllSpendingShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "about": ReorderableEnabledDisabledItem(
+        id: "about",
+        name: "about-app".tr(namedArgs: {"app": globalAppName}),
+        icon: navBarIconsData["about"]!.iconData,
+        isEnabled: appStateSettings["showAboutAppShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showAboutAppShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "feedback": ReorderableEnabledDisabledItem(
+        id: "feedback",
+        name: "feedback".tr(),
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.rate_review_outlined
+            : Icons.rate_review_rounded,
+        isEnabled: appStateSettings["showFeedbackShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showFeedbackShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "billSplitter": ReorderableEnabledDisabledItem(
+        id: "billSplitter",
+        name: "bill-splitter".tr(),
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.summarize_outlined
+            : Icons.summarize_rounded,
+        isEnabled: appStateSettings["showBillSplitterShortcut"] ?? false,
+        onSwitched: (val) {
+          updateSettings("showBillSplitterShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "notifications": ReorderableEnabledDisabledItem(
+        id: "notifications",
+        name: navBarIconsData["notifications"]!.label.tr(),
+        icon: navBarIconsData["notifications"]!.iconData,
+        isEnabled: appStateSettings["showNotificationsShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showNotificationsShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "subscriptions": ReorderableEnabledDisabledItem(
+        id: "subscriptions",
+        name: navBarIconsData["subscriptions"]!.label.tr(),
+        icon: navBarIconsData["subscriptions"]!.iconData,
+        isEnabled: appStateSettings["showSubscriptionsShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showSubscriptionsShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "scheduled": ReorderableEnabledDisabledItem(
+        id: "scheduled",
+        name: navBarIconsData["scheduled"]!.label.tr(),
+        icon: navBarIconsData["scheduled"]!.iconData,
+        isEnabled: appStateSettings["showScheduledShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showScheduledShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "goals": ReorderableEnabledDisabledItem(
+        id: "goals",
+        name: navBarIconsData["goals"]!.label.tr(),
+        icon: navBarIconsData["goals"]!.iconData,
+        isEnabled: appStateSettings["showGoalsShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showGoalsShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "loans": ReorderableEnabledDisabledItem(
+        id: "loans",
+        name: navBarIconsData["loans"]!.label.tr(),
+        icon: navBarIconsData["loans"]!.iconData,
+        isEnabled: appStateSettings["showLoansShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showLoansShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "accounts": ReorderableEnabledDisabledItem(
+        id: "accounts",
+        name: navBarIconsData["accountDetails"]!.label.tr(),
+        icon: navBarIconsData["accountDetails"]!.iconData,
+        isEnabled: appStateSettings["showAccountsShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showAccountsShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "budgets": ReorderableEnabledDisabledItem(
+        id: "budgets",
+        name: navBarIconsData["budgetDetails"]!.label.tr(),
+        icon: navBarIconsData["budgetDetails"]!.iconData,
+        isEnabled: appStateSettings["showBudgetsShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showBudgetsShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "categories": ReorderableEnabledDisabledItem(
+        id: "categories",
+        name: navBarIconsData["categoriesDetails"]!.label.tr(),
+        icon: navBarIconsData["categoriesDetails"]!.iconData,
+        isEnabled: appStateSettings["showCategoriesShortcut"] ?? true,
+        onSwitched: (val) {
+          updateSettings("showCategoriesShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+    };
+  }
+
+  void _onReorder(int oldIndex, int newIndex) {
+    setState(() {
+      if (newIndex > oldIndex) newIndex--;
+      final item = itemKeys.removeAt(oldIndex);
+      itemKeys.insert(newIndex, item);
+      updateSettings("morePageCardOrder", itemKeys, updateGlobalState: true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageFramework(
+      title: "customize-more-page".tr() == "customize-more-page"
+          ? "Customize More Page"
+          : "customize-more-page".tr(),
+      slivers: [
+        ReorderableEnabledDisabledSliverList(
+          itemKeys: itemKeys,
+          itemsMap: itemsMap,
+          onReorder: _onReorder,
+        ),
+      ],
+    );
+  }
 }

@@ -34,7 +34,27 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "widgetOpacity": 1,
     "widgetTheme": "system", //system, light, dark
     "nonCompactTransactions":
-        false, //still in testing, declares a new transaction layout to show more information in lists
+        false, // declares transaction layout (compact vs large) to show more information in lists
+    "groupTransferTransactions": true,
+    "categoryIconPack": "material_symbols_rounded",
+    "categoryIconShape": "rounded",
+    "showAboutAppShortcut": true,
+    "morePageCardOrder": [
+      "settings",
+      "allSpending",
+      "about",
+      "feedback",
+      "billSplitter",
+      "notifications",
+      "googleAccount",
+      "subscriptions",
+      "scheduled",
+      "goals",
+      "loans",
+      "accounts",
+      "budgets",
+      "categories",
+    ],
     "fadeTransactionNameOverflows":
         false, //still in testing, overflow transaction titles use fade instead of "..."
     "circularProgressRotation":

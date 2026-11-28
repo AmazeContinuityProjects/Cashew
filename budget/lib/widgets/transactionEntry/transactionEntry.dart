@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:budget/pages/addTransactionPage.dart';
+import 'package:budget/widgets/openPopup.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/struct/currencyFunctions.dart';
@@ -115,6 +117,7 @@ class TransactionEntry extends StatelessWidget {
     this.showExcludedBudgetTag,
     this.enableFutureTransactionsDivider = false,
     this.aboveWidget,
+    this.disableGrouping = false,
   }) : super(key: key);
 
   final Widget openPage;
@@ -139,6 +142,65 @@ class TransactionEntry extends StatelessWidget {
   final bool Function(Transaction transaction)? showExcludedBudgetTag;
   final bool enableFutureTransactionsDivider;
   final Widget? aboveWidget;
+  final bool disableGrouping;
+
+  TransactionEntry copyWith({
+    Widget? openPage,
+    Transaction? transaction,
+    String? listID,
+    TransactionCategory? category,
+    TransactionCategory? subCategory,
+    Budget? budget,
+    Objective? objective,
+    Objective? objectiveLoan,
+    Function(Transaction transaction, bool selected)? onSelected,
+    Color? containerColor,
+    bool? useHorizontalPaddingConstrained,
+    Color? categoryTintColor,
+    Transaction? transactionBefore,
+    Transaction? transactionAfter,
+    bool? allowSelect,
+    bool? highlightActionButton,
+    bool? showObjectivePercentage,
+    EdgeInsetsDirectional? customPadding,
+    bool? allowOpenIntoObjectiveLoanPage,
+    bool Function(Transaction transaction)? showExcludedBudgetTag,
+    bool? enableFutureTransactionsDivider,
+    Widget? aboveWidget,
+    bool? disableGrouping,
+  }) {
+    return TransactionEntry(
+      openPage: openPage ?? this.openPage,
+      transaction: transaction ?? this.transaction,
+      listID: listID ?? this.listID,
+      category: category ?? this.category,
+      subCategory: subCategory ?? this.subCategory,
+      budget: budget ?? this.budget,
+      objective: objective ?? this.objective,
+      objectiveLoan: objectiveLoan ?? this.objectiveLoan,
+      onSelected: onSelected ?? this.onSelected,
+      containerColor: containerColor ?? this.containerColor,
+      useHorizontalPaddingConstrained: useHorizontalPaddingConstrained ??
+          this.useHorizontalPaddingConstrained,
+      categoryTintColor: categoryTintColor ?? this.categoryTintColor,
+      transactionBefore: transactionBefore ?? this.transactionBefore,
+      transactionAfter: transactionAfter ?? this.transactionAfter,
+      allowSelect: allowSelect ?? this.allowSelect,
+      highlightActionButton:
+          highlightActionButton ?? this.highlightActionButton,
+      showObjectivePercentage:
+          showObjectivePercentage ?? this.showObjectivePercentage,
+      customPadding: customPadding ?? this.customPadding,
+      allowOpenIntoObjectiveLoanPage: allowOpenIntoObjectiveLoanPage ??
+          this.allowOpenIntoObjectiveLoanPage,
+      showExcludedBudgetTag:
+          showExcludedBudgetTag ?? this.showExcludedBudgetTag,
+      enableFutureTransactionsDivider: enableFutureTransactionsDivider ??
+          this.enableFutureTransactionsDivider,
+      aboveWidget: aboveWidget ?? this.aboveWidget,
+      disableGrouping: disableGrouping ?? this.disableGrouping,
+    );
+  }
 
   final double fabSize = 50;
 
@@ -159,112 +221,24 @@ class TransactionEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Work in progress: Group transfers together into one transaction entry
-    // if (widget.disableGrouping == false &&
-    //     widget.transactionAfter?.pairedTransactionFk ==
-    //         widget.transaction.transactionPk) {
-    //   return Row(
-    //     children: [
-    //       Expanded(
-    //         child: Tappable(
-    //           onTap: () {
-    //             setState(() {
-    //               expanded = !expanded;
-    //             });
-    //           },
-    //           child: Column(
-    //             children: [
-    //               Row(
-    //                 children: [
-    //                   Icon(
-    //                     appStateSettings["outlinedIcons"]
-    //                         ? Icons.compare_arrows_outlined
-    //                         : Icons.compare_arrows_rounded,
-    //                     color: Theme.of(context).colorScheme.secondary,
-    //                   ),
-    //                   Padding(
-    //                     padding: const EdgeInsetsDirectional.only(start: 10),
-    //                     child: TextFont(
-    //                       text: "Transfer",
-    //                       fontSize: 16,
-    //                     ),
-    //                   ),
-    //                   Icon(appStateSettings["outlinedIcons"]
-    //                       ? Icons.arrow_drop_down_outlined
-    //                       : Icons.arrow_drop_down_rounded),
-    //                 ],
-    //               ),
-    //               AnimatedExpanded(
-    //                 axis: Axis.vertical,
-    //                 expand: expanded,
-    //                 child: Column(
-    //                   children: [
-    //                     TransactionEntry(
-    //                       openPage: widget.openPage,
-    //                       transaction: widget.transaction,
-    //                       listID: widget.listID,
-    //                       category: widget.category,
-    //                       subCategory: widget.subCategory,
-    //                       budget: widget.budget,
-    //                       objective: widget.objective,
-    //                       onSelected: widget.onSelected,
-    //                       containerColor: widget.containerColor,
-    //                       useHorizontalPaddingConstrained:
-    //                           widget.useHorizontalPaddingConstrained,
-    //                       categoryTintColor: widget.categoryTintColor,
-    //                       transactionBefore: widget.transactionBefore,
-    //                       transactionAfter: widget.transactionAfter,
-    //                       allowSelect: widget.allowSelect,
-    //                       highlightActionButton: widget.highlightActionButton,
-    //                       showObjectivePercentage:
-    //                           widget.showObjectivePercentage,
-    //                       customPadding: widget.customPadding,
-    //                       allowOpenIntoObjectiveLoanPage:
-    //                           widget.allowOpenIntoObjectiveLoanPage,
-    //                       disableGrouping: true,
-    //                     ),
-    //                     if (widget.transactionAfter != null)
-    //                       TransactionEntry(
-    //                         openPage: widget.openPage,
-    //                         transaction: widget.transactionAfter!,
-    //                         listID: widget.listID,
-    //                         category: widget.category,
-    //                         subCategory: widget.subCategory,
-    //                         budget: widget.budget,
-    //                         objective: widget.objective,
-    //                         onSelected: widget.onSelected,
-    //                         containerColor: widget.containerColor,
-    //                         useHorizontalPaddingConstrained:
-    //                             widget.useHorizontalPaddingConstrained,
-    //                         categoryTintColor: widget.categoryTintColor,
-    //                         transactionBefore: widget.transactionBefore,
-    //                         transactionAfter: widget.transactionAfter,
-    //                         allowSelect: widget.allowSelect,
-    //                         highlightActionButton: widget.highlightActionButton,
-    //                         showObjectivePercentage:
-    //                             widget.showObjectivePercentage,
-    //                         customPadding: widget.customPadding,
-    //                         allowOpenIntoObjectiveLoanPage:
-    //                             widget.allowOpenIntoObjectiveLoanPage,
-    //                         disableGrouping: true,
-    //                       ),
-    //                   ],
-    //                 ),
-    //               ),
-    //             ],
-    //           ),
-    //         ),
-    //       ),
-    //     ],
-    //   );
-    // } else if (widget.disableGrouping == false &&
-    //     widget.transaction.pairedTransactionFk != null &&
-    //     (widget.transactionBefore?.transactionPk ==
-    //             widget.transaction.pairedTransactionFk ||
-    //         widget.transactionAfter?.transactionPk ==
-    //             widget.transaction.pairedTransactionFk)) {
-    //   return SizedBox.shrink();
-    // }
+    if (appStateSettings["groupTransferTransactions"] == true &&
+        disableGrouping == false &&
+        transactionAfter != null &&
+        (transactionAfter!.pairedTransactionFk == transaction.transactionPk ||
+            transactionAfter!.transactionPk ==
+                transaction.pairedTransactionFk)) {
+      return GroupedTransferTransactionEntry(
+        transactionEntry: this,
+        transactionAfter: transactionAfter!,
+      );
+    } else if (appStateSettings["groupTransferTransactions"] == true &&
+        disableGrouping == false &&
+        transaction.pairedTransactionFk != null &&
+        (transactionBefore?.transactionPk == transaction.pairedTransactionFk ||
+            transactionBefore?.pairedTransactionFk ==
+                transaction.transactionPk)) {
+      return const SizedBox.shrink();
+    }
 
     bool enableSelectionCheckmark = getPlatform() == PlatformOS.isIOS ||
         (kIsWeb && getIsFullScreen(context));
@@ -1097,6 +1071,108 @@ class TransactionSelectionCheck extends StatelessWidget {
               ),
             )
           : Container(width: 7 + 8),
+    );
+  }
+}
+
+class GroupedTransferTransactionEntry extends StatefulWidget {
+  final TransactionEntry transactionEntry;
+  final Transaction transactionAfter;
+
+  const GroupedTransferTransactionEntry({
+    required this.transactionEntry,
+    required this.transactionAfter,
+    super.key,
+  });
+
+  @override
+  State<GroupedTransferTransactionEntry> createState() =>
+      _GroupedTransferTransactionEntryState();
+}
+
+class _GroupedTransferTransactionEntryState
+    extends State<GroupedTransferTransactionEntry> {
+  bool expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 2),
+      child: Column(
+        children: [
+          Tappable(
+            color: widget.transactionEntry.containerColor ??
+                getColor(context, "lightDarkAccent"),
+            borderRadius: 14,
+            onTap: () {
+              setState(() {
+                expanded = !expanded;
+              });
+            },
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 14,
+                vertical: 10,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    appStateSettings["outlinedIcons"]
+                        ? Icons.compare_arrows_outlined
+                        : Icons.compare_arrows_rounded,
+                    color: Theme.of(context).colorScheme.secondary,
+                    size: 26,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextFont(
+                      text: "transfer".tr(),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TransactionEntryAmount(
+                    transaction: widget.transactionEntry.transaction,
+                    showOtherCurrency: true,
+                    unsetCustomCurrency: false,
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    expanded
+                        ? (appStateSettings["outlinedIcons"]
+                            ? Icons.arrow_drop_up_outlined
+                            : Icons.arrow_drop_up_rounded)
+                        : (appStateSettings["outlinedIcons"]
+                            ? Icons.arrow_drop_down_outlined
+                            : Icons.arrow_drop_down_rounded),
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedExpanded(
+            axis: Axis.vertical,
+            expand: expanded,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(top: 4),
+              child: Column(
+                children: [
+                  widget.transactionEntry.copyWith(disableGrouping: true),
+                  widget.transactionEntry.copyWith(
+                    transaction: widget.transactionAfter,
+                    openPage: AddTransactionPage(
+                      transaction: widget.transactionAfter,
+                      routesToPopAfterDelete: RoutesToPopAfterDelete.One,
+                    ),
+                    disableGrouping: true,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

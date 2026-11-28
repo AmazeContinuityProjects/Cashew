@@ -28,6 +28,8 @@ import 'package:budget/pages/transactionsListPage.dart';
 import 'package:budget/pages/upcomingOverdueTransactionsPage.dart';
 import 'package:budget/pages/walletDetailsPage.dart';
 import 'package:budget/pages/creditDebtTransactionsPage.dart';
+import 'package:budget/pages/transferBalancePage.dart';
+import 'package:budget/pages/correctTotalBalancePage.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/defaultPreferences.dart';
@@ -595,13 +597,12 @@ class AddMoreThingsPopup extends StatelessWidget {
             onSelected: (String selection) async {
               if (selection == "transfer-balance") {
                 popRoute(context);
-                openBottomSheet(
+                pushRoute(
                   context,
-                  fullSnap: true,
-                  TransferBalancePopup(
+                  TransferBalancePage(
                     allowEditWallet: true,
                     wallet: Provider.of<AllWallets>(context, listen: false)
-                        .indexedByPk[appStateSettings["selectedWalletPk"]]!,
+                        .indexedByPk[appStateSettings["selectedWalletPk"]],
                   ),
                 );
               } else if (selection == "correct-total-balance") {
@@ -619,10 +620,9 @@ class AddMoreThingsPopup extends StatelessWidget {
                 }
                 if (wallet != null) {
                   popRoute(context);
-                  openBottomSheet(
+                  pushRoute(
                     context,
-                    fullSnap: true,
-                    CorrectBalancePopup(wallet: wallet),
+                    CorrectTotalBalancePage(wallet: wallet),
                   );
                 }
               }

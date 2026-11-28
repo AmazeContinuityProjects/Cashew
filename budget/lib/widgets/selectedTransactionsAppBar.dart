@@ -19,6 +19,7 @@ import 'package:budget/widgets/openSnackbar.dart';
 import 'package:budget/widgets/outlinedButtonStacked.dart';
 import 'package:budget/widgets/tappable.dart';
 import 'package:budget/widgets/textWidgets.dart';
+import 'package:budget/widgets/textInput.dart';
 import 'package:budget/widgets/transactionEntry/transactionEntry.dart';
 import 'package:budget/widgets/transactionEntry/transactionLabel.dart';
 import 'package:budget/widgets/util/showDatePicker.dart';
@@ -479,14 +480,25 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                               List<Transaction> transactions =
                                   await database.getTransactionsFromPk(
                                       selectedTransactionPks);
-                              if (transactions.length <= 0) return;
+                              if (transactions.isEmpty) return;
                               DateTime? selectedDate =
-                                  await selectDateAndTimeSequence(
+                                  await showCustomDatePicker(
                                       context, transactions.first.dateCreated);
                               if (selectedDate == null) return;
-                              await database
-                                  .updateDateTimeCreatedOfTransactions(
-                                      transactions, selectedDate);
+                              for (Transaction t in transactions) {
+                                DateTime newDate = DateTime(
+                                  selectedDate.year,
+                                  selectedDate.month,
+                                  selectedDate.day,
+                                  t.dateCreated.hour,
+                                  t.dateCreated.minute,
+                                  t.dateCreated.second,
+                                  t.dateCreated.millisecond,
+                                );
+                                await database.createOrUpdateTransaction(
+                                  t.copyWith(dateCreated: newDate),
+                                );
+                              }
                               openSnackbar(
                                 SnackbarMessage(
                                   icon: appStateSettings["outlinedIcons"]
@@ -502,6 +514,154 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                                           : "transactions".tr().toLowerCase()),
                                 ),
                               );
+                              globalSelectedID.value[pageID] = [];
+                              globalSelectedID.notifyListeners();
+                            },
+                          ),
+                          EditSelectedTransactionsContainer(
+                            iconData: appStateSettings["outlinedIcons"]
+                                ? Icons.sticky_note_2_outlined
+                                : Icons.sticky_note_2_rounded,
+                            text: "change-note".tr() == "change-note"
+                                ? "Change Note"
+                                : "change-note".tr(),
+                            onTap: () async {
+                              String setNote = "";
+
+                              dynamic result = await openBottomSheet(
+                                context,
+                                popupWithKeyboard: true,
+                                PopupFramework(
+                                  title: "set-note".tr() == "set-note"
+                                      ? "Set Note"
+                                      : "set-note".tr(),
+                                  child: Column(
+                                    children: [
+                                      TextInput(
+                                        autoFocus: true,
+                                        labelText: "note-placeholder".tr(),
+                                        padding: EdgeInsetsDirectional.zero,
+                                        onChanged: (text) {
+                                          setNote = text;
+                                        },
+                                        maxLines: 4,
+                                        onEditingComplete: () {
+                                          popRoute(context, true);
+                                        },
+                                      ),
+                                      const SizedBox(height: 15),
+                                      Button(
+                                        label: "set-note".tr() == "set-note"
+                                            ? "Set Note"
+                                            : "set-note".tr(),
+                                        onTap: () {
+                                          popRoute(context, true);
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+
+                              if (result != true) return;
+
+                              List<Transaction> transactions =
+                                  await database.getTransactionsFromPk(
+                                      selectedTransactionPks);
+                              for (Transaction t in transactions) {
+                                await database.createOrUpdateTransaction(
+                                  t.copyWith(note: setNote),
+                                );
+                              }
+
+                              openSnackbar(
+                                SnackbarMessage(
+                                  icon: appStateSettings["outlinedIcons"]
+                                      ? Icons.sticky_note_2_outlined
+                                      : Icons.sticky_note_2_rounded,
+                                  title: "changed-note".tr() == "changed-note"
+                                      ? "Changed Note"
+                                      : "changed-note".tr(),
+                                  description: "for".tr().capitalizeFirst +
+                                      " " +
+                                      transactions.length.toString() +
+                                      " " +
+                                      (transactions.length == 1
+                                          ? "transaction".tr().toLowerCase()
+                                          : "transactions".tr().toLowerCase()),
+                                ),
+                              );
+
+                              globalSelectedID.value[pageID] = [];
+                              globalSelectedID.notifyListeners();
+                            },
+                          ),
+                          EditSelectedTransactionsContainer(
+                            iconData: appStateSettings["outlinedIcons"]
+                                ? Icons.rule_folder_outlined
+                                : Icons.rule_folder_rounded,
+                            text: "exclude-from-budget".tr(),
+                            onTap: () async {
+                              List<String> selectedExcludedBudgetPks = [];
+                              dynamic result = await openBottomSheet(
+                                context,
+                                PopupFramework(
+                                  title: "exclude-from-budget".tr(),
+                                  child: Column(
+                                    children: [
+                                      SelectExcludeBudget(
+                                        setSelectedExcludedBudgets:
+                                            (List<String>? budgetPks) {
+                                          selectedExcludedBudgetPks =
+                                              budgetPks ?? [];
+                                        },
+                                        selectedExcludedBudgetPks:
+                                            selectedExcludedBudgetPks,
+                                      ),
+                                      const SizedBox(height: 15),
+                                      Button(
+                                        label: "save".tr(),
+                                        onTap: () {
+                                          popRoute(context, true);
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+
+                              if (result != true) return;
+
+                              List<Transaction> transactions =
+                                  await database.getTransactionsFromPk(
+                                      selectedTransactionPks);
+                              for (Transaction t in transactions) {
+                                await database.createOrUpdateTransaction(
+                                  t.copyWith(
+                                    budgetFksExclude:
+                                        Value(selectedExcludedBudgetPks.isEmpty
+                                            ? null
+                                            : selectedExcludedBudgetPks),
+                                  ),
+                                );
+                              }
+
+                              openSnackbar(
+                                SnackbarMessage(
+                                  icon: appStateSettings["outlinedIcons"]
+                                      ? Icons.rule_folder_outlined
+                                      : Icons.rule_folder_rounded,
+                                  title: "exclude-from-budget".tr(),
+                                  description: "for".tr().capitalizeFirst +
+                                      " " +
+                                      transactions.length.toString() +
+                                      " " +
+                                      (transactions.length == 1
+                                          ? "transaction".tr().toLowerCase()
+                                          : "transactions".tr().toLowerCase()),
+                                ),
+                              );
+
                               globalSelectedID.value[pageID] = [];
                               globalSelectedID.notifyListeners();
                             },

@@ -3,6 +3,8 @@ import 'package:budget/functions.dart';
 import 'package:budget/pages/addBudgetPage.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/addWalletPage.dart';
+import 'package:budget/pages/transferBalancePage.dart';
+import 'package:budget/pages/correctTotalBalancePage.dart';
 import 'package:budget/pages/creditDebtTransactionsPage.dart';
 import 'package:budget/pages/homePage/homePageLineGraph.dart';
 import 'package:budget/pages/homePage/homePageNetWorth.dart';
@@ -1288,10 +1290,9 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                             ? Icons.library_add_outlined
                             : Icons.library_add_rounded,
                         action: () {
-                          openBottomSheet(
+                          pushRoute(
                             context,
-                            fullSnap: true,
-                            CorrectBalancePopup(wallet: widget.wallet!),
+                            CorrectTotalBalancePage(wallet: widget.wallet!),
                           );
                         },
                       ),
@@ -1302,10 +1303,9 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                             ? Icons.compare_arrows_outlined
                             : Icons.compare_arrows_rounded,
                         action: () {
-                          openBottomSheet(
+                          pushRoute(
                             context,
-                            fullSnap: true,
-                            TransferBalancePopup(
+                            TransferBalancePage(
                                 wallet: widget.wallet!, allowEditWallet: false),
                           );
                         },

@@ -353,6 +353,8 @@ class TransactionsSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        TransactionLayoutSetting(),
+        GroupTransferTransactionsSettingToggle(),
         AutoPayTransactionsSetting(),
         MarkAsPaidOnDaySetting(),
         NetSpendingDayTotalSetting(),
@@ -362,6 +364,56 @@ class TransactionsSettings extends StatelessWidget {
         SubcategoryIconSettingToggle(),
         PromptUpcomingAmountSettingToggle(),
       ],
+    );
+  }
+}
+
+class TransactionLayoutSetting extends StatelessWidget {
+  const TransactionLayoutSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "transaction-layout".tr() == "transaction-layout"
+          ? "Large Transaction Layout"
+          : "transaction-layout".tr(),
+      description: "transaction-layout-description".tr() ==
+              "transaction-layout-description"
+          ? "Show more information and larger spacing in transaction entries"
+          : "transaction-layout-description".tr(),
+      onSwitched: (value) {
+        updateSettings("nonCompactTransactions", value,
+            updateGlobalState: true, pagesNeedingRefresh: [0, 1, 2, 3]);
+      },
+      initialValue: appStateSettings["nonCompactTransactions"] == true,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.view_agenda_outlined
+          : Icons.view_agenda_rounded,
+    );
+  }
+}
+
+class GroupTransferTransactionsSettingToggle extends StatelessWidget {
+  const GroupTransferTransactionsSettingToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerSwitch(
+      title: "group-transfers".tr() == "group-transfers"
+          ? "Group Transfer Transactions"
+          : "group-transfers".tr(),
+      description: "group-transfers-description".tr() ==
+              "group-transfers-description"
+          ? "Group transfer in and out transactions together in lists"
+          : "group-transfers-description".tr(),
+      onSwitched: (value) {
+        updateSettings("groupTransferTransactions", value,
+            updateGlobalState: true);
+      },
+      initialValue: appStateSettings["groupTransferTransactions"] ?? true,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.compare_arrows_outlined
+          : Icons.compare_arrows_rounded,
     );
   }
 }
