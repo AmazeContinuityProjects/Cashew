@@ -68,6 +68,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       info->ptMinTrackSize.y = 500;
       return 0;
     }
+    case WM_COPYDATA: {
+      if (::IsIconic(hwnd)) {
+        ::ShowWindow(hwnd, SW_RESTORE);
+      }
+      ::SetForegroundWindow(hwnd);
+      return TRUE;
+    }
     case WM_SETTINGCHANGE: {
       if (lparam != 0 &&
           wcscmp(reinterpret_cast<LPCWSTR>(lparam), L"ImmersiveColorSet") == 0) {

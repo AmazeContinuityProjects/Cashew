@@ -232,182 +232,247 @@ class _ImportCSVState extends State<ImportCSV> {
               amountLight: 0.35,
             )
           : getColor(context, "lightDarkAccentHeavyLight").withOpacity(0.6);
+      int? selectedColumnIndex;
       openBottomSheet(
         context,
-        PopupFramework(
-          hasPadding: false,
-          outsideExtraWidget: appStateSettings["showFAQAndHelpLink"] == true
-              ? OutsideExtraWidgetIconButton(
-                  iconData: appStateSettings["outlinedIcons"]
-                      ? Icons.live_help_outlined
-                      : Icons.live_help_rounded,
-                  onPressed: () => openUrl(
-                      "https://cashewapp.web.app/faq.html#import-csv-data"),
-                )
-              : null,
-          title: "assign-columns".tr(),
-          subtitle: (fileContents.length - 1).toString() +
-              " " +
-              "transactions-in-the-csv".tr(),
-          child: Column(
-            children: [
-              TableEntry(
-                firstEntry: firstEntry,
-                headers: headers,
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: 18),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: 18, vertical: 15),
+        WillPopScope(
+          onWillPop: () async {
+            discardChangesPopup(context, forceShow: true);
+            return false;
+          },
+          child: StatefulBuilder(
+            builder: (BuildContext context,
+                void Function(void Function()) setBottomSheetState) {
+              return PopupFramework(
+                hasPadding: false,
+                showCloseButton: true,
+                outsideExtraWidget: appStateSettings["showFAQAndHelpLink"] == true
+                    ? OutsideExtraWidgetIconButton(
+                        iconData: appStateSettings["outlinedIcons"]
+                            ? Icons.live_help_outlined
+                            : Icons.live_help_rounded,
+                        onPressed: () => openUrl(
+                            "https://cashewapp.web.app/faq.html#import-csv-data"),
+                      )
+                    : null,
+                title: "assign-columns".tr(),
+                subtitle: (fileContents.length - 1).toString() +
+                    " " +
+                    "transactions-in-the-csv".tr(),
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(bottom: 5),
-                      child: Container(
-                        padding: EdgeInsetsDirectional.symmetric(
-                            vertical: 10, horizontal: 15),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadiusDirectional.circular(10),
-                          color: containerColor,
-                        ),
-                        child: CustomDateFormatInput(
-                          key: customDateFormatKey,
-                          setDateFormat: (value) {
-                            dateFormat = value;
-                          },
-                          firstDateString: firstEntry[assignedColumns["date"]
-                                  ?["setHeaderIndex"]]
-                              .toString()
-                              .trim(),
-                        ),
-                      ),
+                    TableEntry(
+                      firstEntry: firstEntry,
+                      headers: headers,
+                      padding: const EdgeInsetsDirectional.symmetric(horizontal: 18),
+                      selectedColumnIndex: selectedColumnIndex,
+                      onSelectColumn: (int colIndex) {
+                        setBottomSheetState(() {
+                          selectedColumnIndex = colIndex;
+                        });
+                      },
                     ),
-                    for (dynamic key in assignedColumns.keys)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(bottom: 5),
-                        child: Container(
-                          padding: EdgeInsetsDirectional.symmetric(
-                              vertical: 10, horizontal: 15),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadiusDirectional.circular(10),
-                            color: containerColor,
+                    Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 18, vertical: 15),
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(bottom: 5),
+                            child: Container(
+                              padding: EdgeInsetsDirectional.symmetric(
+                                  vertical: 10, horizontal: 15),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadiusDirectional.circular(10),
+                                color: selectedColumnIndex != null &&
+                                        selectedColumnIndex ==
+                                            assignedColumns["date"]
+                                                ?["setHeaderIndex"]
+                                    ? Theme.of(context)
+                                        .colorScheme
+                                        .primary
+                                        .withOpacity(0.15)
+                                    : containerColor,
+                                border: selectedColumnIndex != null &&
+                                        selectedColumnIndex ==
+                                            assignedColumns["date"]
+                                                ?["setHeaderIndex"]
+                                    ? Border.all(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary
+                                            .withOpacity(0.5),
+                                        width: 1.5)
+                                    : null,
+                              ),
+                              child: CustomDateFormatInput(
+                                key: customDateFormatKey,
+                                setDateFormat: (value) {
+                                  dateFormat = value;
+                                },
+                                firstDateString: firstEntry[assignedColumns["date"]
+                                        ?["setHeaderIndex"]]
+                                    .toString()
+                                    .trim(),
+                              ),
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Wrap(
-                                  alignment: WrapAlignment.spaceBetween,
-                                  runAlignment: WrapAlignment.spaceBetween,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    TextFont(
-                                      text: assignedColumns[key]!["displayName"]
-                                          .toString()
-                                          .tr()
-                                          .toString()
-                                          .capitalizeFirst,
-                                      fontSize: 15,
-                                    ),
-                                    SizedBox(width: 10),
-                                    DropdownSelect(
-                                      compact: true,
-                                      initial: assignedColumns[key]![
-                                          "setHeaderValue"],
-                                      items: assignedColumns[key]![
-                                                  "canSelectCurrentWallet"] ==
-                                              true
-                                          ? ["~Current Wallet~", ...headers]
-                                          : assignedColumns[key]!["required"]
-                                              ? [
-                                                  ...(assignedColumns[key]?[
-                                                              "setHeaderValue"] ==
-                                                          ""
-                                                      ? [""]
-                                                      : []),
-                                                  ...headers
-                                                ]
-                                              : ["~None~", ...headers],
-                                      boldedValues: [
-                                        "~Current Wallet~",
-                                        "~None~"
-                                      ],
-                                      getLabel: (label) {
-                                        if (label == "~Current Wallet~") {
-                                          return "~" +
-                                              "current-account".tr() +
-                                              "~";
-                                        } else if (label == "~None~") {
-                                          return "~" + "none".tr() + "~";
-                                        }
-                                        return label;
-                                      },
-                                      onChanged: (String setHeaderValue) {
-                                        assignedColumns[key]![
-                                            "setHeaderValue"] = setHeaderValue;
-                                        assignedColumns[key]![
-                                                "setHeaderIndex"] =
-                                            _getHeaderIndex(
-                                                headers, setHeaderValue);
-                                        if (key == "date") {
-                                          customDateFormatKey.currentState
-                                              ?.updateFirstDateString(
-                                                  firstEntry[assignedColumns[
-                                                              "date"]
-                                                          ?["setHeaderIndex"]]
-                                                      .toString()
-                                                      .trim());
-                                        }
-                                      },
-                                      backgroundColor: Theme.of(context)
+                          for (dynamic key in assignedColumns.keys)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(bottom: 5),
+                              child: Container(
+                                padding: EdgeInsetsDirectional.symmetric(
+                                    vertical: 10, horizontal: 15),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadiusDirectional.circular(10),
+                                  color: selectedColumnIndex != null &&
+                                          selectedColumnIndex ==
+                                              assignedColumns[key]![
+                                                  "setHeaderIndex"]
+                                      ? Theme.of(context)
                                           .colorScheme
-                                          .secondaryContainer,
-                                      checkInitialValue: true,
+                                          .primary
+                                          .withOpacity(0.15)
+                                      : containerColor,
+                                  border: selectedColumnIndex != null &&
+                                          selectedColumnIndex ==
+                                              assignedColumns[key]![
+                                                  "setHeaderIndex"]
+                                      ? Border.all(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary
+                                              .withOpacity(0.5),
+                                          width: 1.5)
+                                      : null,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Wrap(
+                                        alignment: WrapAlignment.spaceBetween,
+                                        runAlignment: WrapAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        children: [
+                                          TextFont(
+                                            text: assignedColumns[key]![
+                                                    "displayName"]
+                                                .toString()
+                                                .tr()
+                                                .toString()
+                                                .capitalizeFirst,
+                                            fontSize: 15,
+                                          ),
+                                          SizedBox(width: 10),
+                                          DropdownSelect(
+                                            compact: true,
+                                            initial: assignedColumns[key]![
+                                                "setHeaderValue"],
+                                            items: assignedColumns[key]![
+                                                        "canSelectCurrentWallet"] ==
+                                                    true
+                                                ? ["~Current Wallet~", ...headers]
+                                                : assignedColumns[key]![
+                                                        "required"]
+                                                    ? [
+                                                        ...(assignedColumns[key]?[
+                                                                    "setHeaderValue"] ==
+                                                                ""
+                                                            ? [""]
+                                                            : []),
+                                                        ...headers
+                                                      ]
+                                                    : ["~None~", ...headers],
+                                            boldedValues: [
+                                              "~Current Wallet~",
+                                              "~None~"
+                                            ],
+                                            getLabel: (label) {
+                                              if (label == "~Current Wallet~") {
+                                                return "~" +
+                                                    "current-account".tr() +
+                                                    "~";
+                                              } else if (label == "~None~") {
+                                                return "~" + "none".tr() + "~";
+                                              }
+                                              return label;
+                                            },
+                                            onChanged: (String setHeaderValue) {
+                                              assignedColumns[key]![
+                                                  "setHeaderValue"] = setHeaderValue;
+                                              assignedColumns[key]![
+                                                      "setHeaderIndex"] =
+                                                  _getHeaderIndex(
+                                                      headers, setHeaderValue);
+                                              setBottomSheetState(() {
+                                                selectedColumnIndex =
+                                                    assignedColumns[key]![
+                                                        "setHeaderIndex"];
+                                              });
+                                              if (key == "date") {
+                                                customDateFormatKey.currentState
+                                                    ?.updateFirstDateString(
+                                                        firstEntry[assignedColumns[
+                                                                    "date"]
+                                                                ?["setHeaderIndex"]]
+                                                            .toString()
+                                                            .trim());
+                                              }
+                                            },
+                                            backgroundColor: Theme.of(context)
+                                                .colorScheme
+                                                .secondaryContainer,
+                                            checkInitialValue: true,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
+                        ],
                       ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(horizontal: 18),
+                      child: Button(
+                        label: "import".tr(),
+                        onTap: () async {
+                          try {
+                            await _importEntries(
+                                assignedColumns, dateFormat, fileContents);
+                          } catch (e) {
+                            openPopup(
+                              context,
+                              icon: appStateSettings["outlinedIcons"]
+                                  ? Icons.warning_outlined
+                                  : Icons.warning_rounded,
+                              title: "csv-error".tr(),
+                              description:
+                                  "consider-csv-template".tr() + "\n" + e.toString(),
+                              onSubmit: () {
+                                popRoute(context);
+                              },
+                              onSubmitLabel: "ok".tr(),
+                              onCancelWithBoxContext:
+                                  (BuildContext boxContext) async {
+                                await importFromSheets
+                                    ? getGoogleSheetTemplate(context)
+                                    : saveSampleCSV(boxContext: boxContext);
+                                popRoute(context);
+                              },
+                              onCancelLabel: "get-template".tr(),
+                            );
+                          }
+                        },
+                      ),
+                    ),
                   ],
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: 18),
-                child: Button(
-                  label: "import".tr(),
-                  onTap: () async {
-                    try {
-                      await _importEntries(
-                          assignedColumns, dateFormat, fileContents);
-                    } catch (e) {
-                      openPopup(
-                        context,
-                        icon: appStateSettings["outlinedIcons"]
-                            ? Icons.warning_outlined
-                            : Icons.warning_rounded,
-                        title: "csv-error".tr(),
-                        description:
-                            "consider-csv-template".tr() + "\n" + e.toString(),
-                        onSubmit: () {
-                          popRoute(context);
-                        },
-                        onSubmitLabel: "ok".tr(),
-                        onCancelWithBoxContext:
-                            (BuildContext boxContext) async {
-                          await importFromSheets
-                              ? getGoogleSheetTemplate(context)
-                              : saveSampleCSV(boxContext: boxContext);
-                          popRoute(context);
-                        },
-                        onCancelLabel: "get-template".tr(),
-                      );
-                    }
-                  },
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       );

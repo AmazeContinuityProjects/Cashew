@@ -1,6 +1,8 @@
+import 'package:budget/colors.dart';
 import 'package:budget/pages/editAddTransactionOrderPage.dart';
 import 'package:budget/pages/transactionFilters.dart';
 import 'package:budget/pages/upcomingOverdueTransactionsPage.dart';
+import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/defaultPreferences.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/widgets/button.dart';
@@ -296,6 +298,18 @@ class TransactionsListPageState extends State<TransactionsListPage>
                                             DateTime.now().year) +
                                     ".",
                                 showTotalCashFlow: true,
+                                totalCashFlowExtraWidget: appStateSettings[
+                                            "showTransactionsMonthlyAccountBreakdown"] ==
+                                        true
+                                    ? MonthlyAccountBreakdown(
+                                        startDate: startDate,
+                                        endDate: DateTime(
+                                            startDate.year,
+                                            startDate.month + 1,
+                                            startDate.day - 1),
+                                        searchFilters: searchFilters,
+                                      )
+                                    : null,
                                 enableSpendingSummary: true,
                                 showSpendingSummary: appStateSettings[
                                     "showTransactionsMonthlySpendingSummary"],
@@ -361,6 +375,7 @@ class TransactionsSettings extends StatelessWidget {
         MarkAsPaidOnDaySetting(),
         NetSpendingDayTotalSetting(),
         ShowTransactionsMonthlySpendingSummarySettingToggle(),
+        ShowTransactionsMonthlyAccountBreakdownSettingToggle(),
         ShowTransactionsBalanceTransferTabSettingToggle(),
         ShowTransactionTimeSettingToggle(),
         SubcategoryIconSettingToggle(),
@@ -608,3 +623,118 @@ class NetSpendingDayTotalSetting extends StatelessWidget {
     );
   }
 }
+
+class ShowTransactionsMonthlyAccountBreakdownSettingToggle
+    extends StatelessWidget {
+  const ShowTransactionsMonthlyAccountBreakdownSettingToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (Provider.of<AllWallets>(context).indexedByPk.keys.length <= 1) {
+      return const SizedBox.shrink();
+    }
+    return SettingsContainerSwitch(
+      title: "account-breakdown".tr() == "account-breakdown"
+          ? "Monthly Account Breakdown"
+          : "account-breakdown".tr(),
+      description: "monthly-account-breakdown-description".tr() ==
+              "monthly-account-breakdown-description"
+          ? "Display total spending breakdown by account in monthly summaries"
+          : "monthly-account-breakdown-description".tr(),
+      onSwitched: (value) {
+        updateSettings("showTransactionsMonthlyAccountBreakdown", value,
+            updateGlobalState: false, pagesNeedingRefresh: [1]);
+      },
+      initialValue:
+          appStateSettings["showTransactionsMonthlyAccountBreakdown"] ?? false,
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.pie_chart_outline_rounded
+          : Icons.pie_chart_rounded,
+    );
+  }
+}
+
+class MonthlyAccountBreakdown extends StatelessWidget {
+  const MonthlyAccountBreakdown({
+    required this.startDate,
+    required this.endDate,
+    required this.searchFilters,
+    super.key,
+  });
+
+  final DateTime startDate;
+  final DateTime endDate;
+  final SearchFilters searchFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    AllWallets allWallets = Provider.of<AllWallets>(context);
+    if (allWallets.list.length <= 1) return const SizedBox.shrink();
+
+    return Padding(
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: getHorizontalPaddingConstrained(context) + 13,
+        vertical: 4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (TransactionWallet wallet in allWallets.list)
+            StreamBuilder<TotalWithCount?>(
+              stream: database.watchTotalWithCountOfWallet(
+                isIncome: null,
+                allWallets: allWallets,
+                cycleSettingsExtension: "",
+                followCustomPeriodCycle: false,
+                searchFilters:
+                    searchFilters.copyWith(walletPks: [wallet.walletPk]),
+                forcedDateTimeRange:
+                    DateTimeRange(start: startDate, end: endDate),
+              ),
+              builder: (context, snapshot) {
+                double total = snapshot.data?.total ?? 0;
+                int count = snapshot.data?.count ?? 0;
+                if (count == 0 && total == 0) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: HexColor(wallet.colour,
+                              defaultColor:
+                                  Theme.of(context).colorScheme.primary),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextFont(
+                          text: wallet.name,
+                          fontSize: 13,
+                          maxLines: 1,
+                        ),
+                      ),
+                      TextFont(
+                        text: convertToMoney(allWallets, total),
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        textColor: total == 0
+                            ? getColor(context, "black")
+                            : total > 0
+                                ? getColor(context, "incomeAmount")
+                                : getColor(context, "expenseAmount"),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+

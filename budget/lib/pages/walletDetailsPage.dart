@@ -1,5 +1,6 @@
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
+import 'package:budget/struct/upcomingTransactionsFunctions.dart';
 import 'package:budget/pages/addBudgetPage.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/addWalletPage.dart';
@@ -682,6 +683,10 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                     .copyWith(walletPks: walletPks),
             forcedDateTimeRange: selectedDateTimeRange,
           ),
+          dateTimeRange: getDateTimeRangeForPassedSearchFilters(
+            cycleSettingsExtension: "",
+            selectedDateTimeRange: selectedDateTimeRange,
+          ),
           textColor: getColor(context, "black"),
           openPage: TransactionsSearchPage(
             initialFilters: widget.wallet != null
@@ -995,57 +1000,83 @@ class WalletDetailsPageState extends State<WalletDetailsPage>
                             selectedTab: null,
                           ),
                         ),
-                        AmountSpentEntryRow(
-                          openPage: widget.wallet == null &&
-                                  searchFilters?.isClear() == true &&
-                                  selectedDateTimeRange == null
-                              ? UpcomingOverdueTransactions(
-                                  overdueTransactions: false)
-                              : TransactionsSearchPage(
-                                  initialFilters: (searchFilters == null
-                                          ? SearchFilters()
-                                          : searchFilters)
-                                      ?.copyWith(
-                                    dateTimeRange:
-                                        getDateTimeRangeForPassedSearchFilters(
-                                                  cycleSettingsExtension: "",
-                                                  selectedDateTimeRange:
-                                                      selectedDateTimeRange,
-                                                ) ==
-                                                null
-                                            ? null
-                                            : createSafeDateTimeRange(
-                                                start: DateTime.now(),
-                                                end:
-                                                    getDateTimeRangeForPassedSearchFilters(
-                                                  cycleSettingsExtension: "",
-                                                  selectedDateTimeRange:
-                                                      selectedDateTimeRange,
-                                                )?.end,
-                                              ),
-                                    walletPks: walletPks,
-                                    transactionTypes: [
-                                      TransactionSpecialType.upcoming,
-                                      TransactionSpecialType.repetitive,
-                                      TransactionSpecialType.subscription,
-                                    ],
-                                    paidStatus: [PaidStatus.notPaid],
-                                  ),
+                        StreamBuilder<List<Transaction>>(
+                          stream:
+                              database.getAllOverdueRepetitiveTransactions().$1,
+                          builder: (context, snapshotRepetitive) {
+                            int remainingRepetitive = 0;
+                            for (Transaction t
+                                in (snapshotRepetitive.data ?? [])) {
+                              int? occurrences = countTransactionOccurrences(
+                                type: t.type,
+                                reoccurrence:
+                                    t.reoccurrence ?? BudgetReoccurence.monthly,
+                                periodLength: t.periodLength ?? 1,
+                                dateCreated: t.dateCreated,
+                                endDate: t.endDate,
+                              );
+                              if (occurrences != null) {
+                                remainingRepetitive += occurrences;
+                              }
+                            }
+                            String? extraUpcomingText = remainingRepetitive > 0
+                                ? "$remainingRepetitive ${"remaining".tr().toLowerCase()}"
+                                : null;
+
+                            return AmountSpentEntryRow(
+                              openPage: widget.wallet == null &&
+                                      searchFilters?.isClear() == true &&
+                                      selectedDateTimeRange == null
+                                  ? UpcomingOverdueTransactions(
+                                      overdueTransactions: false)
+                                  : TransactionsSearchPage(
+                                      initialFilters: (searchFilters == null
+                                              ? SearchFilters()
+                                              : searchFilters)
+                                          ?.copyWith(
+                                        dateTimeRange:
+                                            getDateTimeRangeForPassedSearchFilters(
+                                                      cycleSettingsExtension: "",
+                                                      selectedDateTimeRange:
+                                                          selectedDateTimeRange,
+                                                    ) ==
+                                                    null
+                                                ? null
+                                                : createSafeDateTimeRange(
+                                                    start: DateTime.now(),
+                                                    end:
+                                                        getDateTimeRangeForPassedSearchFilters(
+                                                      cycleSettingsExtension: "",
+                                                      selectedDateTimeRange:
+                                                          selectedDateTimeRange,
+                                                    )?.end,
+                                                  ),
+                                        walletPks: walletPks,
+                                        transactionTypes: [
+                                          TransactionSpecialType.upcoming,
+                                          TransactionSpecialType.repetitive,
+                                          TransactionSpecialType.subscription,
+                                        ],
+                                        paidStatus: [PaidStatus.notPaid],
+                                      ),
+                                    ),
+                              textColor: getColor(context, "textLight"),
+                              label: "upcoming".tr(),
+                              extraText: extraUpcomingText,
+                              absolute: false,
+                              totalWithCountStream:
+                                  database.watchTotalWithCountOfUpcomingOverdue(
+                                isOverdueTransactions: false,
+                                allWallets: Provider.of<AllWallets>(context),
+                                followCustomPeriodCycle: widget.wallet == null,
+                                cycleSettingsExtension: "",
+                                searchFilters: searchFilters?.copyWith(
+                                  walletPks: walletPks,
                                 ),
-                          textColor: getColor(context, "textLight"),
-                          label: "upcoming".tr(),
-                          absolute: false,
-                          totalWithCountStream:
-                              database.watchTotalWithCountOfUpcomingOverdue(
-                            isOverdueTransactions: false,
-                            allWallets: Provider.of<AllWallets>(context),
-                            followCustomPeriodCycle: widget.wallet == null,
-                            cycleSettingsExtension: "",
-                            searchFilters: searchFilters?.copyWith(
-                              walletPks: walletPks,
-                            ),
-                            forcedDateTimeRange: selectedDateTimeRange,
-                          ),
+                                forcedDateTimeRange: selectedDateTimeRange,
+                              ),
+                            );
+                          },
                         ),
                         AmountSpentEntryRow(
                           openPage: widget.wallet == null &&

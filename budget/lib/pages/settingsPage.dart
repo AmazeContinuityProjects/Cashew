@@ -13,6 +13,7 @@ import 'package:budget/pages/homePage/homePageNetWorth.dart';
 import 'package:budget/pages/objectivesListPage.dart';
 import 'package:budget/pages/premiumPage.dart';
 import 'package:budget/pages/transactionsListPage.dart';
+import 'package:budget/pages/transactionsSearchPage.dart';
 import 'package:budget/pages/upcomingOverdueTransactionsPage.dart';
 import 'package:budget/struct/currencyFunctions.dart';
 import 'package:budget/struct/defaultPreferences.dart';
@@ -144,9 +145,270 @@ class MoreActionsPageState extends State<MoreActionsPage> {
 class MorePages extends StatelessWidget {
   const MorePages({super.key});
 
+  Widget? _buildShortcut(String key, BuildContext context) {
+    switch (key) {
+      case "about":
+        if ((appStateSettings["showAboutAppShortcut"] ?? true) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: AboutPage(),
+          title: "about-app".tr(namedArgs: {"app": globalAppName}),
+          icon: navBarIconsData["about"]!.iconData,
+          isOutlined: true,
+        );
+      case "feedback":
+        return Padding(
+          padding:
+              const EdgeInsetsDirectional.symmetric(vertical: 5, horizontal: 4),
+          child: SettingsContainer(
+            onTap: () {
+              openBottomSheet(context, RatingPopup(), fullSnap: true);
+            },
+            title: "feedback".tr(),
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.rate_review_outlined
+                : Icons.rate_review_rounded,
+            isOutlined: true,
+          ),
+        );
+      case "faq":
+        if ((appStateSettings["showFAQShortcut"] ?? false) == false) return null;
+        return Padding(
+          padding:
+              const EdgeInsetsDirectional.symmetric(vertical: 5, horizontal: 4),
+          child: SettingsContainer(
+            onTap: () {
+              openUrl("https://cashewapp.web.app/faq.html");
+            },
+            title: "faq".tr() == "faq" ? "FAQ & Guide" : "faq".tr(),
+            icon: appStateSettings["outlinedIcons"]
+                ? Icons.live_help_outlined
+                : Icons.live_help_rounded,
+            isOutlined: true,
+          ),
+        );
+      case "allTransactions":
+        if ((appStateSettings["showAllTransactionsShortcut"] ?? false) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: const TransactionsListPage(),
+          title: "all-transactions".tr() == "all-transactions"
+              ? "All Transactions"
+              : "all-transactions".tr(),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.receipt_long_outlined
+              : Icons.receipt_long_rounded,
+          isOutlined: true,
+        );
+      case "search":
+        if ((appStateSettings["showSearchShortcut"] ?? false) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: const TransactionsSearchPage(),
+          title: "search-transactions".tr() == "search-transactions"
+              ? "Search Transactions"
+              : "search-transactions".tr(),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.search_outlined
+              : Icons.search_rounded,
+          isOutlined: true,
+        );
+      case "calendar":
+        if ((appStateSettings["showCalendarShortcut"] ?? false) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: const TransactionsListPage(),
+          title: "calendar".tr() == "calendar" ? "Calendar" : "calendar".tr(),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.calendar_month_outlined
+              : Icons.calendar_month_rounded,
+          isOutlined: true,
+        );
+      case "billSplitter":
+        if ((appStateSettings["showBillSplitterShortcut"] ?? false) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: BillSplitter(),
+          title: "bill-splitter".tr(),
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.summarize_outlined
+              : Icons.summarize_rounded,
+          isOutlined: true,
+        );
+      case "notifications":
+        if ((appStateSettings["showNotificationsShortcut"] ?? true) == false ||
+            !notificationsGlobalEnabled) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: NotificationsPage(),
+          title: navBarIconsData["notifications"]!.label.tr(),
+          icon: navBarIconsData["notifications"]!.iconData,
+          isOutlined: true,
+        );
+      case "googleAccount":
+        return GoogleAccountLoginButton(
+          key: settingsGoogleAccountLoginButtonKey,
+        );
+      case "subscriptions":
+        if ((appStateSettings["showSubscriptionsShortcut"] ?? true) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: SubscriptionsPage(),
+          title: navBarIconsData["subscriptions"]!.label.tr(),
+          icon: navBarIconsData["subscriptions"]!.iconData,
+          isOutlined: true,
+        );
+      case "scheduled":
+        if ((appStateSettings["showScheduledShortcut"] ?? true) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: UpcomingOverdueTransactions(overdueTransactions: null),
+          title: navBarIconsData["scheduled"]!.label.tr(),
+          icon: navBarIconsData["scheduled"]!.iconData,
+          isOutlined: true,
+        );
+      case "goals":
+        if ((appStateSettings["showGoalsShortcut"] ?? true) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: ObjectivesListPage(backButton: true),
+          title: navBarIconsData["goals"]!.label.tr(),
+          icon: navBarIconsData["goals"]!.iconData,
+          isOutlined: true,
+        );
+      case "loans":
+        if ((appStateSettings["showLoansShortcut"] ?? true) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          openPage: CreditDebtTransactions(isCredit: null),
+          title: navBarIconsData["loans"]!.label.tr(),
+          icon: navBarIconsData["loans"]!.iconData,
+          isOutlined: true,
+        );
+      case "accounts":
+        if ((appStateSettings["showAccountsShortcut"] ?? true) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          isOutlinedColumn: true,
+          openPage: EditWalletsPage(),
+          title: navBarIconsData["accountDetails"]!.label.tr(),
+          icon: navBarIconsData["accountDetails"]!.iconData,
+          isOutlined: true,
+        );
+      case "budgets":
+        if ((appStateSettings["showBudgetsShortcut"] ?? true) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          isOutlinedColumn: true,
+          openPage: appStateSettings["customNavBarShortcut0"] != "budgets" &&
+                  appStateSettings["customNavBarShortcut1"] != "budgets" &&
+                  appStateSettings["customNavBarShortcut2"] != "budgets"
+              ? BudgetsListPage(enableBackButton: true)
+              : EditBudgetPage(),
+          title: navBarIconsData["budgetDetails"]!.label.tr(),
+          icon: navBarIconsData["budgetDetails"]!.iconData,
+          iconScale: navBarIconsData["budgetDetails"]!.iconScale,
+          isOutlined: true,
+        );
+      case "categories":
+        if ((appStateSettings["showCategoriesShortcut"] ?? true) == false) {
+          return null;
+        }
+        return SettingsContainerOpenPage(
+          isOutlinedColumn: true,
+          openPage: EditCategoriesPage(),
+          title: navBarIconsData["categoriesDetails"]!.label.tr(),
+          icon: navBarIconsData["categoriesDetails"]!.iconData,
+          isOutlined: true,
+        );
+      default:
+        return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     bool hasSideNavigation = getIsFullScreen(context);
+
+    List<String> order = List<String>.from(appStateSettings["morePageCardOrder"] ?? [
+      "settings",
+      "allSpending",
+      "about",
+      "faq",
+      "allTransactions",
+      "search",
+      "calendar",
+      "feedback",
+      "billSplitter",
+      "notifications",
+      "googleAccount",
+      "subscriptions",
+      "scheduled",
+      "goals",
+      "loans",
+      "accounts",
+      "budgets",
+      "categories",
+    ]);
+
+    for (String key in [
+      "about",
+      "faq",
+      "allTransactions",
+      "search",
+      "calendar",
+      "feedback",
+      "billSplitter",
+      "notifications",
+      "googleAccount",
+      "subscriptions",
+      "scheduled",
+      "goals",
+      "loans",
+      "accounts",
+      "budgets",
+      "categories",
+    ]) {
+      if (!order.contains(key)) order.add(key);
+    }
+
+    List<Widget> nonWideWidgets = [];
+    for (String key in order) {
+      if (key == "settings" || key == "allSpending") continue;
+      Widget? widget = _buildShortcut(key, context);
+      if (widget != null) {
+        nonWideWidgets.add(widget);
+      }
+    }
+
+    List<Widget> rows = [];
+    for (int i = 0; i < nonWideWidgets.length; i += 2) {
+      Widget left = nonWideWidgets[i];
+      Widget? right =
+          (i + 1 < nonWideWidgets.length) ? nonWideWidgets[i + 1] : null;
+      rows.add(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: left),
+            Expanded(child: right ?? const SizedBox.shrink()),
+          ],
+        ),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
@@ -167,7 +429,6 @@ class MorePages extends StatelessWidget {
                         ? null
                         : "settings-and-customization-description".tr(),
                     isOutlined: true,
-                    // description: "Theme, Language, CSV Import",
                     isWideOutlined: true,
                   ),
                 ),
@@ -190,183 +451,7 @@ class MorePages extends StatelessWidget {
                 ),
               ],
             ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Expanded(
-              //   child: Padding(
-              //     padding: EdgeInsetsDirectional.symmetric(vertical: 5, horizontal: 4),
-              //     child: SettingsContainer(
-              //       onTap: () {
-              //         openUrl("https://github.com/jameskokoska/Cashew");
-              //       },
-              //       title: "open-source".tr(),
-              //       icon: MoreIcons.github,
-              //       isOutlined: true,
-              //     ),
-              //   ),
-              // ),
-              if (appStateSettings["showAboutAppShortcut"] ?? true)
-                Expanded(
-                  child: SettingsContainerOpenPage(
-                    openPage: AboutPage(),
-                    title: "about-app".tr(namedArgs: {"app": globalAppName}),
-                    icon: navBarIconsData["about"]!.iconData,
-                    isOutlined: true,
-                  ),
-                ),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.symmetric(
-                      vertical: 5, horizontal: 4),
-                  child: SettingsContainer(
-                    onTap: () {
-                      openBottomSheet(context, RatingPopup(), fullSnap: true);
-                    },
-                    title: "feedback".tr(),
-                    icon: appStateSettings["outlinedIcons"]
-                        ? Icons.rate_review_outlined
-                        : Icons.rate_review_rounded,
-                    isOutlined: true,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              appStateSettings["showBillSplitterShortcut"] == true &&
-                      hasSideNavigation == false
-                  ? Expanded(
-                      child: SettingsContainerOpenPage(
-                        openPage: BillSplitter(),
-                        title: "bill-splitter".tr(),
-                        icon: appStateSettings["outlinedIcons"]
-                            ? Icons.summarize_outlined
-                            : Icons.summarize_rounded,
-                        isOutlined: true,
-                      ),
-                    )
-                  : notificationsGlobalEnabled
-                      ? Expanded(
-                          child: SettingsContainerOpenPage(
-                            openPage: NotificationsPage(),
-                            title: navBarIconsData["notifications"]!.label.tr(),
-                            icon: navBarIconsData["notifications"]!.iconData,
-                            isOutlined: true,
-                          ),
-                        )
-                      : SizedBox.shrink(),
-              if (hasSideNavigation == false)
-                Expanded(
-                    child: GoogleAccountLoginButton(
-                  key: settingsGoogleAccountLoginButtonKey,
-                )),
-            ],
-          ),
-          if (hasSideNavigation == false)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Expanded(
-                  child: SettingsContainerOpenPage(
-                    openPage: SubscriptionsPage(),
-                    title: navBarIconsData["subscriptions"]!.label.tr(),
-                    icon: navBarIconsData["subscriptions"]!.iconData,
-                    isOutlined: true,
-                  ),
-                ),
-                Expanded(
-                  child: SettingsContainerOpenPage(
-                    openPage:
-                        UpcomingOverdueTransactions(overdueTransactions: null),
-                    title: navBarIconsData["scheduled"]!.label.tr(),
-                    icon: navBarIconsData["scheduled"]!.iconData,
-                    isOutlined: true,
-                  ),
-                ),
-              ],
-            ),
-          if (hasSideNavigation == false)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Expanded(
-                  child: SettingsContainerOpenPage(
-                    openPage: ObjectivesListPage(
-                      backButton: true,
-                    ),
-                    title: navBarIconsData["goals"]!.label.tr(),
-                    icon: navBarIconsData["goals"]!.iconData,
-                    isOutlined: true,
-                  ),
-                ),
-                Expanded(
-                  child: SettingsContainerOpenPage(
-                    openPage: CreditDebtTransactions(isCredit: null),
-                    title: navBarIconsData["loans"]!.label.tr(),
-                    icon: navBarIconsData["loans"]!.iconData,
-                    isOutlined: true,
-                  ),
-                ),
-              ],
-            ),
-          if (hasSideNavigation == false)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  flex: 1,
-                  child: SettingsContainerOpenPage(
-                    isOutlinedColumn: true,
-                    openPage: EditWalletsPage(),
-                    title: navBarIconsData["accountDetails"]!.label.tr(),
-                    icon: navBarIconsData["accountDetails"]!.iconData,
-                    isOutlined: true,
-                  ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: SettingsContainerOpenPage(
-                    isOutlinedColumn: true,
-                    // If budget page not pinned to home, open budget list page
-                    openPage: appStateSettings["customNavBarShortcut0"] !=
-                                "budgets" &&
-                            appStateSettings["customNavBarShortcut1"] !=
-                                "budgets" &&
-                            appStateSettings["customNavBarShortcut2"] !=
-                                "budgets"
-                        ? BudgetsListPage(enableBackButton: true)
-                        : EditBudgetPage(),
-                    title: navBarIconsData["budgetDetails"]!.label.tr(),
-                    icon: navBarIconsData["budgetDetails"]!.iconData,
-                    iconScale: navBarIconsData["budgetDetails"]!.iconScale,
-                    isOutlined: true,
-                  ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: SettingsContainerOpenPage(
-                    isOutlinedColumn: true,
-                    openPage: EditCategoriesPage(),
-                    title: navBarIconsData["categoriesDetails"]!.label.tr(),
-                    icon: navBarIconsData["categoriesDetails"]!.iconData,
-                    isOutlined: true,
-                  ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: SettingsContainerOpenPage(
-                    isOutlinedColumn: true,
-                    openPage: EditAssociatedTitlesPage(),
-                    title: navBarIconsData["titlesDetails"]!.label.tr(),
-                    icon: navBarIconsData["titlesDetails"]!.iconData,
-                    isOutlined: true,
-                  ),
-                )
-              ],
-            ),
+          if (hasSideNavigation == false) ...rows,
           if (hasSideNavigation) SettingsPageContent(),
         ],
       ),
@@ -2325,6 +2410,10 @@ class _EditMorePageState extends State<EditMorePage> {
       "settings",
       "allSpending",
       "about",
+      "faq",
+      "allTransactions",
+      "search",
+      "calendar",
       "feedback",
       "billSplitter",
       "notifications",
@@ -2397,6 +2486,66 @@ class _EditMorePageState extends State<EditMorePage> {
         isEnabled: appStateSettings["showFeedbackShortcut"] ?? true,
         onSwitched: (val) {
           updateSettings("showFeedbackShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "faq": ReorderableEnabledDisabledItem(
+        id: "faq",
+        name: "faq".tr() == "faq" ? "FAQ & Guide" : "faq".tr(),
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.live_help_outlined
+            : Icons.live_help_rounded,
+        isEnabled: appStateSettings["showFAQShortcut"] ?? false,
+        onSwitched: (val) {
+          updateSettings("showFAQShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "allTransactions": ReorderableEnabledDisabledItem(
+        id: "allTransactions",
+        name: "all-transactions".tr() == "all-transactions"
+            ? "All Transactions"
+            : "all-transactions".tr(),
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.receipt_long_outlined
+            : Icons.receipt_long_rounded,
+        isEnabled: appStateSettings["showAllTransactionsShortcut"] ?? false,
+        onSwitched: (val) {
+          updateSettings("showAllTransactionsShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "search": ReorderableEnabledDisabledItem(
+        id: "search",
+        name: "search-transactions".tr() == "search-transactions"
+            ? "Search Transactions"
+            : "search-transactions".tr(),
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.search_outlined
+            : Icons.search_rounded,
+        isEnabled: appStateSettings["showSearchShortcut"] ?? false,
+        onSwitched: (val) {
+          updateSettings("showSearchShortcut", val, updateGlobalState: true);
+          setState(() {
+            _loadItems();
+          });
+        },
+      ),
+      "calendar": ReorderableEnabledDisabledItem(
+        id: "calendar",
+        name: "calendar".tr() == "calendar" ? "Calendar" : "calendar".tr(),
+        icon: appStateSettings["outlinedIcons"]
+            ? Icons.calendar_month_outlined
+            : Icons.calendar_month_rounded,
+        isEnabled: appStateSettings["showCalendarShortcut"] ?? false,
+        onSwitched: (val) {
+          updateSettings("showCalendarShortcut", val, updateGlobalState: true);
           setState(() {
             _loadItems();
           });

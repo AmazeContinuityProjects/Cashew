@@ -26,6 +26,7 @@ class TransactionsAmountBox extends StatelessWidget {
     this.invertSign = false,
     this.getTextColor,
     this.currencyKey,
+    this.dateTimeRange,
     super.key,
   });
   final Widget? openPage;
@@ -38,6 +39,7 @@ class TransactionsAmountBox extends StatelessWidget {
   final bool invertSign;
   final String? currencyKey;
   final Function(double)? getTextColor;
+  final DateTimeRange? dateTimeRange;
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +125,30 @@ class TransactionsAmountBox extends StatelessWidget {
                               textAlign: TextAlign.center,
                               textColor: getColor(context, "textLight"),
                             ),
+                            if (dateTimeRange != null) ...[
+                              Builder(builder: (context) {
+                                int days = dateTimeRange!.duration.inDays.abs() + 1;
+                                if (days <= 0) return const SizedBox.shrink();
+                                double average = (totalSpent / days).abs();
+                                return Padding(
+                                  padding: const EdgeInsetsDirectional.only(top: 4),
+                                  child: TextFont(
+                                    maxLines: 1,
+                                    text: convertToMoney(
+                                          Provider.of<AllWallets>(context),
+                                          average,
+                                          currencyKey: currencyKey,
+                                          finalNumber: average,
+                                        ) +
+                                        " / " +
+                                        "day".tr().toLowerCase(),
+                                    fontSize: 12.5,
+                                    textAlign: TextAlign.center,
+                                    textColor: getColor(context, "textLight"),
+                                  ),
+                                );
+                              }),
+                            ],
                           ],
                         );
                       },
