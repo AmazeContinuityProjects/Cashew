@@ -2,15 +2,15 @@
 
 **Repository:** `AmazeContinuityProjects/Cashew`  
 **GitHub Project:** [Cashew Clean-Room Roadmap](https://github.com/orgs/AmazeContinuityProjects/projects/3)  
-**Total Issues:** 175 (**Open:** 109, **Closed:** 66)
+**Total Issues:** 175 (**Open:** 104, **Closed:** 71)
 
 ## Milestones (Phases 0–4)
 
 | Milestone | Open | Closed | Total | URL |
 |---|---:|---:|---:|---|
 | Phase 0: Unblock Build & Critical Correctness | 1 | 10 | 11 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/1](https://github.com/AmazeContinuityProjects/Cashew/milestone/1) |
-| Phase 1: Quick Wins & Desktop Ergonomics | 35 | 38 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
-| Phase 2: Medium Features & Schema Migrations | 35 | 15 | 50 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/3](https://github.com/AmazeContinuityProjects/Cashew/milestone/3) |
+| Phase 1: Quick Wins & Desktop Ergonomics | 34 | 39 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
+| Phase 2: Medium Features & Schema Migrations | 31 | 19 | 50 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/3](https://github.com/AmazeContinuityProjects/Cashew/milestone/3) |
 | Phase 3: Large Features, Performance & Architecture | 32 | 1 | 33 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/4](https://github.com/AmazeContinuityProjects/Cashew/milestone/4) |
 | Phase 4: Platform-Scoped & Blocked Items | 6 | 2 | 8 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/5](https://github.com/AmazeContinuityProjects/Cashew/milestone/5) |
 
@@ -95,11 +95,11 @@
 | #75 | CLOSED | Phase 1 | [v6.0.0] Sort transactions in Search & monthly list | `v6.0.0`, `v6.5.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/75](https://github.com/AmazeContinuityProjects/Cashew/issues/75) |
 | #76 | CLOSED | Phase 2 | [v6.0.0] Bulk edit include/exclude & note on selected transactions | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/76](https://github.com/AmazeContinuityProjects/Cashew/issues/76) |
 | #77 | CLOSED | Phase 1 | [v6.0.0] Evaluate partial calculation & copy/paste calculations in amount popup | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/77](https://github.com/AmazeContinuityProjects/Cashew/issues/77) |
-| #78 | OPEN | Phase 2 | [v6.0.0] Add dedicated Balance Transfer & Correct Total Balance pages | `v6.0.0`, `v6.5.0`, `v6.7.2`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/78](https://github.com/AmazeContinuityProjects/Cashew/issues/78) |
-| #79 | OPEN | Phase 2 | [v6.0.0] Implement Pages Framework & Page Info section | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/79](https://github.com/AmazeContinuityProjects/Cashew/issues/79) |
-| #80 | OPEN | Phase 2 | [v6.0.0] Add Subscription page graph visual | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/80](https://github.com/AmazeContinuityProjects/Cashew/issues/80) |
-| #81 | OPEN | Phase 2 | [v6.0.0] Add new progress bar style & goal percentage pill style | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/81](https://github.com/AmazeContinuityProjects/Cashew/issues/81) |
-| #82 | OPEN | Phase 1 | [v6.0.0] Add Custom currency number format (symbol/code) | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/82](https://github.com/AmazeContinuityProjects/Cashew/issues/82) |
+| #78 | CLOSED | Phase 2 | [v6.0.0] Add dedicated Balance Transfer & Correct Total Balance pages | `v6.0.0`, `v6.5.0`, `v6.7.2`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/78](https://github.com/AmazeContinuityProjects/Cashew/issues/78) |
+| #79 | CLOSED | Phase 2 | [v6.0.0] Implement Pages Framework & Page Info section | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/79](https://github.com/AmazeContinuityProjects/Cashew/issues/79) |
+| #80 | CLOSED | Phase 2 | [v6.0.0] Add Subscription page graph visual | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/80](https://github.com/AmazeContinuityProjects/Cashew/issues/80) |
+| #81 | CLOSED | Phase 2 | [v6.0.0] Add new progress bar style & goal percentage pill style | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/81](https://github.com/AmazeContinuityProjects/Cashew/issues/81) |
+| #82 | CLOSED | Phase 1 | [v6.0.0] Add Custom currency number format (symbol/code) | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/82](https://github.com/AmazeContinuityProjects/Cashew/issues/82) |
 | #83 | OPEN | Phase 2 | [v6.0.0] Account filter for all-transaction budgets (walletPks) | `v6.0.0`, `phase-2`, `ui-ux`, `database`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/83](https://github.com/AmazeContinuityProjects/Cashew/issues/83) |
 | #84 | OPEN | Phase 2 | [v6.0.0] Ability to archive accounts (Wallets.archived) | `v6.0.0`, `phase-2`, `ui-ux`, `database`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/84](https://github.com/AmazeContinuityProjects/Cashew/issues/84) |
 | #85 | OPEN | Phase 2 | [v6.0.0] Budget spending limit total type & sorting transactions | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/85](https://github.com/AmazeContinuityProjects/Cashew/issues/85) |
