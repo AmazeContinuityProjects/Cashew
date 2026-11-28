@@ -81,8 +81,9 @@
 ## Phase 2 — Medium Features & Schema Migrations (v47+)
 
 > [!NOTE]
-> **Batch 1 (Schema Migrations v47) Complete & Verified (`#89`, `#90`):**
-> Issues `#68`, `#69`, `#70`, `#71` implemented, Drift regenerated (`tables.g.dart`), schema dump `drift_schema_v47.json` created, verified with 0 analyzer errors and 60/60 tests passing (`phase2_batch1_test.dart`).
+> **Batches 1 & 2 Complete & Verified (`#89`, `#90`, `#95`, `#96`):**
+> - **Batch 1 (Schema Migrations v47):** Issues `#68`, `#69`, `#70`, `#71` implemented, Drift regenerated (`tables.g.dart`), schema dump `drift_schema_v47.json` created, verified with 0 analyzer errors and 60/60 tests passing (`phase2_batch1_test.dart`).
+> - **Batch 2 (Core Feature Blocks):** Issues `#72`, `#73`, `#74`, `#75`, `#76`, `#77` implemented, verified with 0 analyzer errors and 72/72 tests passing (`phase2_batch2_test.dart`).
 
 1. **Database Schema Additions (`budget/lib/database/tables.dart`):**
    - [x] Extend `BudgetReoccurence` enum with `biweekly` and `quarterly` (6.0.0) + migration + UI — **Issue #68**
@@ -91,15 +92,15 @@
    - [x] Add `archived` column to `Categories` (5.3.5 unarchive-unpins) — **Issue #71**
    - [x] Run `dart run build_runner build` to regenerate Drift code (v47).
 2. **Core Feature Blocks:**
-   - [ ] **Balance Transfer Page & Correct Total Balance Page** (6.0.0 / 6.5.0 — upstream modules: `pages/transferBalancePage.dart`, `pages/correctTotalBalancePage.dart`).
-   - [ ] **Group Transfer Transactions** (finish WIP block in `transactionEntry.dart:160-265`).
+   - [x] **Balance Transfer Page & Correct Total Balance Page** (`pages/transferBalancePage.dart`, `pages/correctTotalBalancePage.dart`) — **Issue #72**
+   - [x] **Group Transfer Transactions** (`transactionEntry.dart`, `transactionsListPage.dart`) — **Issue #73**
+   - [x] **Custom Transaction Layout** (graduate `nonCompactTransactions` to user settings) — **Issue #74**
+   - [x] **Customize More Page** (`reorderableEnabledDisabledSliverList.dart`) & disable "About" shortcut toggle — **Issue #75**
+   - [x] **Category Icon Packs & Background Shapes** (`selectCategoryIconPack.dart`, `categoryIcon.dart`) — **Issue #76**
+   - [x] **Bulk Edit** date (skip time), note, and exclude across selected transactions (`selectedTransactionsAppBar.dart`) — **Issue #77**
    - [ ] **Custom Add Transaction Flow (`promptsOrder` / `pages/editAddTransactionOrderPage.dart`)** & >3 items bottom sheet & swipe between dates (6.0.0 / 6.5.0).
-   - [ ] **Custom Transaction Layout** (graduate `nonCompactTransactions` from `debugPage.dart` to Settings).
-   - [ ] **Customize More Page** (`widgets/reorderableEnabledDisabledSliverList.dart`) & disable "About" shortcut toggle (`settingsPage.dart:128,193-200`).
-   - [ ] **Category Icon Packs** (`widgets/selectCategoryIconPack.dart`, `material_symbols_icons` Outlined/Rounded/Sharp, uncomment `CategoryIconPackSelection` at `editCategoriesPage.dart:836`).
    - [ ] **Pin Transactions UI / Homepage** (`pages/homePage/homePagePinnedTransactions.dart`, `widgets/pinnedTransactions.dart`).
    - [ ] **Currency Symbols Fallback Font** (`NotoSans-Regular-Currency-Symbols-Fallback.otf` as `Fallback` family).
-   - [ ] **Bulk Edit** include/exclude, note, and date (skipping time) in `selectedTransactionsAppBar.dart`.
    - [ ] **App Links Export** for selected & repetitive transactions (`appLinks.dart`, `selectedTransactionsAppBar.dart`).
 
 ---
