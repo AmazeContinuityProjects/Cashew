@@ -201,6 +201,22 @@ class _EditCategoriesPageState extends State<EditCategoriesPage> {
                                       category.categoryPk] ??
                                   [];
                           return EditRowEntry(
+                            extraIcon: category.archived
+                                ? appStateSettings["outlinedIcons"]
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_off_rounded
+                                : appStateSettings["outlinedIcons"]
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_rounded,
+                            onExtra: () async {
+                              TransactionCategory updatedCategory =
+                                  category.copyWith(
+                                archived: !category.archived,
+                              );
+                              await database
+                                  .createOrUpdateCategory(updatedCategory);
+                            },
+                            opacity: category.archived ? 0.5 : 1,
                             canReorder: searchValue == "" &&
                                 categoriesToShow.length != 1,
                             currentReorder:

@@ -127,6 +127,7 @@ class _AddWalletPageState extends State<AddWalletPage> {
       homePageWidgetDisplay: widget.wallet != null
           ? widget.wallet!.homePageWidgetDisplay
           : defaultWalletHomePageWidgetDisplay,
+      archived: widget.wallet != null ? widget.wallet!.archived : false,
     );
   }
 
@@ -1013,6 +1014,7 @@ Future<TransactionCategory> initializeBalanceCorrectionCategory() async {
         dateTimeModified: null,
         order: numberOfCategories,
         income: false,
+        archived: false,
       ),
     );
     return await database.getCategory("0").$2;
@@ -1051,6 +1053,7 @@ Future<String?> createCorrectionTransaction(
       paid: true,
       skipPaid: false,
       objectiveLoanFk: objectiveLoanPk,
+      pinned: false,
     ),
   );
   if (rowId != null) {

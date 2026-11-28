@@ -1567,6 +1567,7 @@ Future<bool> generateLoanTransactionsFromBillSummary(
           type: isThePayee ? null : TransactionSpecialType.credit,
           skipPaid: false,
           objectiveLoanFk: associatedPersonLoan?.objectivePk,
+          pinned: false,
         ),
       );
       i++;

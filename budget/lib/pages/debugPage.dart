@@ -709,6 +709,7 @@ class DebugPage extends StatelessWidget {
                           paid: true,
                           skipPaid: false,
                           methodAdded: MethodAdded.preview,
+                          pinned: false,
                         ),
                       );
                     }

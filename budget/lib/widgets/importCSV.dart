@@ -955,6 +955,7 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
             income: amount > 0,
             iconName: "image.png",
             methodAdded: MethodAdded.csv,
+            archived: false,
           ),
         );
         selectedCategory = await database.getCategoryInstanceGivenName(
@@ -1092,6 +1093,7 @@ class _ImportingEntriesPopupState extends State<ImportingEntriesPopup> {
         paid: true,
         skipPaid: false,
         methodAdded: MethodAdded.csv,
+        pinned: false,
       ),
       name == ""
           ? null

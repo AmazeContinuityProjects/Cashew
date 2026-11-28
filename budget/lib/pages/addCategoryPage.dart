@@ -208,6 +208,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
           : widget.mainCategoryPkWhenSubCategory != null
               ? widget.mainCategoryPkWhenSubCategory
               : widget.category?.mainCategoryPk,
+      archived: widget.category != null ? widget.category!.archived : false,
     );
   }
 
@@ -347,6 +348,7 @@ class _AddCategoryPageState extends State<AddCategoryPage>
                       income: false,
                       paid: true,
                       skipPaid: false,
+                      pinned: false,
                     ),
                   ),
                 ),
@@ -1504,6 +1506,7 @@ class FakeCategoryEntryPlaceholder extends StatelessWidget {
         iconName: iconName,
         colour: toHexString(Colors.red),
         emojiIconName: null,
+        archived: false,
       ),
       size: 40,
       sizePadding: showAsSubcategory ? 0 : 20,
@@ -1590,6 +1593,7 @@ class IconPreview extends StatelessWidget {
                 iconName: selectedImage,
                 colour: toHexString(selectedColor),
                 emojiIconName: selectedEmoji,
+                archived: false,
               ),
               size: smallPreview ? 35 : 50,
               sizePadding: smallPreview ? 25 : 30,

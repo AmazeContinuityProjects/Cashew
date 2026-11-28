@@ -261,6 +261,7 @@ class _AddObjectivePageState extends State<AddObjectivePage>
             skipPaid: false,
             type: null,
             objectiveLoanFk: objectiveJustAdded.objectivePk,
+            pinned: false,
           ),
         );
       }
@@ -1466,6 +1467,7 @@ class _InstallmentObjectivePopupState extends State<InstallmentObjectivePopup> {
                       periodLength: selectedPeriodLength,
                       reoccurrence: selectedRecurrenceEnum,
                       objectiveFk: widget.objective.objectivePk,
+                      pinned: false,
                     );
                     await database.createOrUpdateTransaction(transaction,
                         insert: true);

@@ -69,12 +69,16 @@ dynamic namesRecurrence = {
   "Custom": "custom",
   "Daily": "days",
   "Weekly": "weeks",
+  "Biweekly": "2 weeks",
   "Monthly": "months",
+  "Quarterly": "quarters",
   "Yearly": "years",
   BudgetReoccurence.custom: "custom",
   BudgetReoccurence.daily: "days",
   BudgetReoccurence.weekly: "weeks",
+  BudgetReoccurence.biweekly: "2 weeks",
   BudgetReoccurence.monthly: "months",
+  BudgetReoccurence.quarterly: "quarters",
   BudgetReoccurence.yearly: "years",
 };
 
@@ -82,12 +86,16 @@ dynamic nameRecurrence = {
   "Custom": "custom",
   "Daily": "day",
   "Weekly": "week",
+  "Biweekly": "2 weeks",
   "Monthly": "month",
+  "Quarterly": "quarter",
   "Yearly": "year",
   BudgetReoccurence.custom: "custom",
   BudgetReoccurence.daily: "day",
   BudgetReoccurence.weekly: "week",
+  BudgetReoccurence.biweekly: "2 weeks",
   BudgetReoccurence.monthly: "month",
+  BudgetReoccurence.quarterly: "quarter",
   BudgetReoccurence.yearly: "year",
 };
 
@@ -95,12 +103,16 @@ dynamic enumRecurrence = {
   "Custom": BudgetReoccurence.custom,
   "Daily": BudgetReoccurence.daily,
   "Weekly": BudgetReoccurence.weekly,
+  "Biweekly": BudgetReoccurence.biweekly,
   "Monthly": BudgetReoccurence.monthly,
+  "Quarterly": BudgetReoccurence.quarterly,
   "Yearly": BudgetReoccurence.yearly,
   BudgetReoccurence.custom: "Custom",
   BudgetReoccurence.daily: "Daily",
   BudgetReoccurence.weekly: "Weekly",
+  BudgetReoccurence.biweekly: "Biweekly",
   BudgetReoccurence.monthly: "Monthly",
+  BudgetReoccurence.quarterly: "Quarterly",
   BudgetReoccurence.yearly: "Yearly",
 };
 
@@ -1589,7 +1601,15 @@ class _BudgetDetailsState extends State<BudgetDetails> {
       PopupFramework(
         title: "select-period".tr(),
         child: RadioItems(
-          items: ["Custom", "Daily", "Weekly", "Monthly", "Yearly"],
+          items: [
+            "Custom",
+            "Daily",
+            "Weekly",
+            "Biweekly",
+            "Monthly",
+            "Quarterly",
+            "Yearly"
+          ],
           initial: selectedRecurrence,
           displayFilter: (item) {
             return item.toString().toLowerCase().tr();

@@ -703,6 +703,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       objectiveLoanFk: selectedObjectiveLoanPk,
       budgetFksExclude:
           selectedExcludedBudgetPks.isEmpty ? null : selectedExcludedBudgetPks,
+      pinned: widget.transaction?.pinned ?? false,
     );
 
     return createdTransaction;
@@ -3739,6 +3740,7 @@ class SelectTransactionTypePopup extends StatelessWidget {
                       paid: false,
                       skipPaid: false,
                       type: TransactionSpecialType.upcoming,
+                      pinned: false,
                     ),
                   ),
                 ),
@@ -3771,6 +3773,7 @@ class SelectTransactionTypePopup extends StatelessWidget {
                                 : false,
                             skipPaid: false,
                             type: type,
+                            pinned: false,
                           ),
                           iconColor: Theme.of(context).colorScheme.secondary,
                         ),
@@ -4671,7 +4674,14 @@ Future<void> selectRecurrence(
     PopupFramework(
       title: "select-period".tr(),
       child: RadioItems(
-        items: ["Daily", "Weekly", "Monthly", "Yearly"],
+        items: [
+          "Daily",
+          "Weekly",
+          "Biweekly",
+          "Monthly",
+          "Quarterly",
+          "Yearly"
+        ],
         initial: selectedRecurrence,
         displayFilter: (item) {
           return item.toString().toLowerCase().tr();

@@ -23,6 +23,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:budget/colors.dart';
+import 'package:budget/widgets/moreOptionsPopup.dart';
 import 'package:budget/widgets/openBottomSheet.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:budget/widgets/transactionEntry/swipeToSelectTransactions.dart';
@@ -497,6 +498,20 @@ class TransactionEntry extends StatelessWidget {
                                                   children: [
                                                     Expanded(
                                                         child: transactionName),
+                                                    if (transaction.pinned)
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsetsDirectional
+                                                                .only(start: 4),
+                                                        child: Icon(
+                                                          Icons.push_pin,
+                                                          size: 14,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .primary,
+                                                        ),
+                                                      ),
                                                     if (transactionTimeWidget !=
                                                         null)
                                                       Padding(
@@ -516,6 +531,20 @@ class TransactionEntry extends StatelessWidget {
                                                     Expanded(
                                                         child:
                                                             transactionLabel),
+                                                    if (transaction.pinned)
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsetsDirectional
+                                                                .only(start: 4),
+                                                        child: Icon(
+                                                          Icons.push_pin,
+                                                          size: 14,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .primary,
+                                                        ),
+                                                      ),
                                                     if (transactionTimeWidget !=
                                                         null)
                                                       Padding(
@@ -598,6 +627,17 @@ class TransactionEntry extends StatelessWidget {
                           child: Row(
                             children: [
                               Expanded(child: transactionLabel),
+                              if (transaction.pinned)
+                                Padding(
+                                  padding:
+                                      const EdgeInsetsDirectional.only(start: 4),
+                                  child: Icon(
+                                    Icons.push_pin,
+                                    size: 14,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
+                                ),
                               if (transactionTimeWidget != null)
                                 Padding(
                                   padding: const EdgeInsetsDirectional.only(start: 4),
@@ -739,10 +779,20 @@ class TransactionEntry extends StatelessWidget {
                               selectTransaction(transaction, selected, true);
                             },
                             onSecondaryTap: () {
-                              selectTransaction(transaction, selected, true);
+                              if (areTransactionsBeingSelected == true) {
+                                selectTransaction(transaction, selected, true);
+                              } else {
+                                openTransactionMoreOptionsPopup(context,
+                                    transaction: transaction);
+                              }
                             },
                             onSecondaryTapUp: (_) {
-                              selectTransaction(transaction, selected, true);
+                              if (areTransactionsBeingSelected == true) {
+                                selectTransaction(transaction, selected, true);
+                              } else {
+                                openTransactionMoreOptionsPopup(context,
+                                    transaction: transaction);
+                              }
                             },
                             onTap: () async {
                               openContainer();

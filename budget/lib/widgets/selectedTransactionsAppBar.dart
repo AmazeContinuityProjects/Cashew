@@ -443,6 +443,35 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                             editSelectedTransactionsContainers = [
                           EditSelectedTransactionsContainer(
                             iconData: appStateSettings["outlinedIcons"]
+                                ? Icons.push_pin_outlined
+                                : Icons.push_pin_rounded,
+                            text: "pin".tr() + " / " + "unpin".tr(),
+                            onTap: () async {
+                              List<Transaction> transactions =
+                                  await database.getTransactionsFromPk(
+                                      selectedTransactionPks);
+                              if (transactions.isEmpty) return;
+                              bool allPinned =
+                                  transactions.every((t) => t.pinned);
+                              for (Transaction t in transactions) {
+                                await database.createOrUpdateTransaction(
+                                  t.copyWith(pinned: !allPinned),
+                                );
+                              }
+                              openSnackbar(
+                                SnackbarMessage(
+                                  icon: appStateSettings["outlinedIcons"]
+                                      ? Icons.push_pin_outlined
+                                      : Icons.push_pin_rounded,
+                                  title: allPinned
+                                      ? "unpinned".tr()
+                                      : "pinned".tr(),
+                                ),
+                              );
+                            },
+                          ),
+                          EditSelectedTransactionsContainer(
+                            iconData: appStateSettings["outlinedIcons"]
                                 ? Icons.calendar_month_outlined
                                 : Icons.calendar_month_rounded,
                             text: "change-date".tr(),

@@ -552,6 +552,7 @@ Future<void> parseEmailsInBackground(context,
           paid: true,
           skipPaid: false,
           methodAdded: MethodAdded.email,
+          pinned: false,
         );
         transactionsToAdd.add(transactionToAdd);
         openSnackbar(

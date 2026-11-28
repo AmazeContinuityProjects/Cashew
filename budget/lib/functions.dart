@@ -584,15 +584,23 @@ DateTime getDatePastToDetermineBudgetDate(int index, Budget budget,
   int year = DateTime.now().year -
       (reoccurrence == BudgetReoccurence.yearly ? index * periodLength : 0);
   int month = DateTime.now().month -
-      (reoccurrence == BudgetReoccurence.monthly ? index * periodLength : 0);
+      (reoccurrence == BudgetReoccurence.monthly
+          ? index * periodLength
+          : reoccurrence == BudgetReoccurence.quarterly
+              ? index * 3 * periodLength
+              : 0);
   // This fixes a bug where if the currentDate is the 31 of a month, February for example won't be considered since it doesn't have 30 days
   // Every monthly budget will have a day that falls on the first!
-  int day = reoccurrence == BudgetReoccurence.monthly
+  int day = (reoccurrence == BudgetReoccurence.monthly ||
+          reoccurrence == BudgetReoccurence.quarterly)
       ? 1
       : DateTime.now().day -
           (reoccurrence == BudgetReoccurence.daily ? index * periodLength : 0) -
           (reoccurrence == BudgetReoccurence.weekly
               ? index * 7 * periodLength
+              : 0) -
+          (reoccurrence == BudgetReoccurence.biweekly
+              ? index * 14 * periodLength
               : 0);
 
   // This ensures that there will always be a current period, since we start
@@ -600,7 +608,9 @@ DateTime getDatePastToDetermineBudgetDate(int index, Budget budget,
   // one from the index, for E.g. if the budget resets between the first of the month and the 7th and it is the 7th
   // It will NOT show the current period, this is here to fix that.
   // Only needed for months
-  if (isChecking && reoccurrence == BudgetReoccurence.monthly) {
+  if (isChecking &&
+      (reoccurrence == BudgetReoccurence.monthly ||
+          reoccurrence == BudgetReoccurence.quarterly)) {
     DateTimeRange budgetRange = getBudgetDate(
         budget, getDatePastToDetermineBudgetDate(0, budget, isChecking: false));
     if (budgetRange.end.isBefore(DateTime.now().subtract(Duration(days: 1))))
@@ -620,8 +630,12 @@ BudgetReoccurence mapRecurrence(String? recurrenceString) {
     return BudgetReoccurence.daily;
   } else if (recurrenceString == "Weekly") {
     return BudgetReoccurence.weekly;
+  } else if (recurrenceString == "Biweekly") {
+    return BudgetReoccurence.biweekly;
   } else if (recurrenceString == "Monthly") {
     return BudgetReoccurence.monthly;
+  } else if (recurrenceString == "Quarterly") {
+    return BudgetReoccurence.quarterly;
   } else if (recurrenceString == "Yearly") {
     return BudgetReoccurence.yearly;
   }
@@ -636,7 +650,9 @@ DateTimeRange getBudgetDate(Budget budget, DateTime currentDate) {
   } else if (budget.reoccurrence == BudgetReoccurence.daily ||
       budget.reoccurrence == BudgetReoccurence.monthly ||
       budget.reoccurrence == BudgetReoccurence.yearly ||
-      budget.reoccurrence == BudgetReoccurence.weekly) {
+      budget.reoccurrence == BudgetReoccurence.weekly ||
+      budget.reoccurrence == BudgetReoccurence.biweekly ||
+      budget.reoccurrence == BudgetReoccurence.quarterly) {
     DateTime currentDateLoopStart = budget.startDate;
     late DateTime currentDateLoopEnd;
     if (budget.reoccurrence == BudgetReoccurence.daily) {
@@ -651,6 +667,12 @@ DateTimeRange getBudgetDate(Budget budget, DateTime currentDate) {
     } else if (budget.reoccurrence == BudgetReoccurence.weekly) {
       currentDateLoopEnd =
           currentDateLoopStart.justDay(dayOffset: budget.periodLength * 7);
+    } else if (budget.reoccurrence == BudgetReoccurence.biweekly) {
+      currentDateLoopEnd =
+          currentDateLoopStart.justDay(dayOffset: budget.periodLength * 14);
+    } else if (budget.reoccurrence == BudgetReoccurence.quarterly) {
+      currentDateLoopEnd =
+          currentDateLoopStart.justDay(monthOffset: budget.periodLength * 3);
     }
     // print("START");
     // print(currentDate);
@@ -694,6 +716,16 @@ DateTimeRange getBudgetDate(Budget budget, DateTime currentDate) {
               currentDateLoopStart.justDay(dayOffset: -budget.periodLength * 7);
           currentDateLoopEnd =
               currentDateLoopEnd.justDay(dayOffset: -budget.periodLength * 7);
+        } else if (budget.reoccurrence == BudgetReoccurence.biweekly) {
+          currentDateLoopStart =
+              currentDateLoopStart.justDay(dayOffset: -budget.periodLength * 14);
+          currentDateLoopEnd =
+              currentDateLoopEnd.justDay(dayOffset: -budget.periodLength * 14);
+        } else if (budget.reoccurrence == BudgetReoccurence.quarterly) {
+          currentDateLoopStart =
+              currentDateLoopStart.justDay(monthOffset: -budget.periodLength * 3);
+          currentDateLoopEnd =
+              currentDateLoopEnd.justDay(monthOffset: -budget.periodLength * 3);
         }
       }
     } else if (currentDate.millisecondsSinceEpoch >=
@@ -731,6 +763,16 @@ DateTimeRange getBudgetDate(Budget budget, DateTime currentDate) {
               currentDateLoopStart.justDay(dayOffset: budget.periodLength * 7);
           currentDateLoopEnd =
               currentDateLoopEnd.justDay(dayOffset: budget.periodLength * 7);
+        } else if (budget.reoccurrence == BudgetReoccurence.biweekly) {
+          currentDateLoopStart =
+              currentDateLoopStart.justDay(dayOffset: budget.periodLength * 14);
+          currentDateLoopEnd =
+              currentDateLoopEnd.justDay(dayOffset: budget.periodLength * 14);
+        } else if (budget.reoccurrence == BudgetReoccurence.quarterly) {
+          currentDateLoopStart =
+              currentDateLoopStart.justDay(monthOffset: budget.periodLength * 3);
+          currentDateLoopEnd =
+              currentDateLoopEnd.justDay(monthOffset: budget.periodLength * 3);
         }
       }
     }

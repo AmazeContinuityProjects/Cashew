@@ -251,6 +251,31 @@ class _EditWalletsPageState extends State<EditWalletsPage> {
                               Provider.of<AllWallets>(context, listen: false),
                         );
                       },
+                      extraWidget: Tappable(
+                        color: Colors.transparent,
+                        borderRadius:
+                            getPlatform() == PlatformOS.isIOS ? 0 : 18,
+                        child: Container(
+                          width: 40,
+                          height: double.infinity,
+                          child: Icon(
+                            wallet.archived
+                                ? appStateSettings["outlinedIcons"]
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_off_rounded
+                                : appStateSettings["outlinedIcons"]
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_rounded,
+                          ),
+                        ),
+                        onTap: () async {
+                          TransactionWallet updatedWallet = wallet.copyWith(
+                            archived: !wallet.archived,
+                          );
+                          await database.createOrUpdateWallet(updatedWallet);
+                        },
+                      ),
+                      opacity: wallet.archived ? 0.5 : 1,
                       canDelete: (wallet.walletPk != "0" ||
                           Provider.of<AllWallets>(context, listen: true)
                                   .indexedByPk
@@ -517,6 +542,9 @@ Future<TransactionWallet?> selectWalletPopup(
             if (removeWalletPks != null)
               walletsWithoutOneDeleted.removeWhere((WalletWithDetails w) =>
                   removeWalletPks.contains(w.wallet.walletPk));
+            walletsWithoutOneDeleted.removeWhere((WalletWithDetails w) =>
+                w.wallet.archived &&
+                w.wallet.walletPk != selectedWallet?.walletPk);
             if (walletsWithoutOneDeleted.isEmpty) {
               return Padding(
                 padding: const EdgeInsetsDirectional.only(bottom: 15),

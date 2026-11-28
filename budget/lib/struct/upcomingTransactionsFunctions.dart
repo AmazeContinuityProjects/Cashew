@@ -33,8 +33,12 @@ Future createNewSubscriptionTransaction(
         monthOffset = transaction.periodLength ?? 0;
       } else if (transaction.reoccurrence == BudgetReoccurence.weekly) {
         dayOffset = (transaction.periodLength ?? 0) * 7;
+      } else if (transaction.reoccurrence == BudgetReoccurence.biweekly) {
+        dayOffset = (transaction.periodLength ?? 0) * 14;
       } else if (transaction.reoccurrence == BudgetReoccurence.daily) {
         dayOffset = transaction.periodLength ?? 0;
+      } else if (transaction.reoccurrence == BudgetReoccurence.quarterly) {
+        monthOffset = (transaction.periodLength ?? 0) * 3;
       }
       DateTime newDate = addRecurrencePeriod(
         transaction.dateCreated,
@@ -155,8 +159,12 @@ int? countTransactionOccurrences({
     monthOffset = periodLength;
   } else if (reoccurrence == BudgetReoccurence.weekly) {
     dayOffset = periodLength * 7;
+  } else if (reoccurrence == BudgetReoccurence.biweekly) {
+    dayOffset = periodLength * 14;
   } else if (reoccurrence == BudgetReoccurence.daily) {
     dayOffset = periodLength;
+  } else if (reoccurrence == BudgetReoccurence.quarterly) {
+    monthOffset = periodLength * 3;
   }
 
   DateTime currentDate = dateCreated;

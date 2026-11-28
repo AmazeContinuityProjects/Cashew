@@ -50,7 +50,8 @@ class HomePageWalletList extends StatelessWidget {
                   StreamBuilder<List<WalletWithDetails>>(
                     stream: database.watchAllWalletsWithDetails(
                         homePageWidgetDisplay:
-                            HomePageWidgetDisplay.WalletList),
+                            HomePageWidgetDisplay.WalletList,
+                        hideArchived: true),
                     builder: (context, snapshot) {
                       if (snapshot.hasData) {
                         return Column(

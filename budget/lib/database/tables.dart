@@ -26,7 +26,7 @@ import 'package:budget/pages/activityPage.dart';
 import 'package:flutter/material.dart' show RangeValues;
 part 'tables.g.dart';
 
-int schemaVersionGlobal = 46;
+int schemaVersionGlobal = 47;
 
 // To update and migrate the database, check the README
 
@@ -39,7 +39,7 @@ const int COLOUR_LIMIT = 50;
 const int DEFAULT_LIMIT = 100000;
 const int DEFAULT_OFFSET = 0;
 
-enum BudgetReoccurence { custom, daily, weekly, monthly, yearly }
+enum BudgetReoccurence { custom, daily, weekly, monthly, yearly, biweekly, quarterly }
 
 enum TransactionSpecialType {
   upcoming,
@@ -265,6 +265,7 @@ class Wallets extends Table {
       .nullable()
       .withDefault(const Constant(null))
       .map(const HomePageWidgetDisplayListInColumnConverter())();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {walletPk};
@@ -334,6 +335,7 @@ class Transactions extends Table {
       text().references(Objectives, #objectivePk).nullable()();
   TextColumn get budgetFksExclude =>
       text().map(const StringListInColumnConverter()).nullable()();
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {transactionPk};
@@ -359,6 +361,7 @@ class Categories extends Table {
       .references(Categories, #categoryPk)
       .withDefault(const Constant(null))
       .nullable()();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
 
   // Attributes to configure sharing of transactions:
   // sharedKey will have the key referencing the entry in the firebase database, if this is null, it is not shared
@@ -1161,6 +1164,32 @@ class FinanceDatabase extends _$FinanceDatabase {
               } catch (e) {
                 print(
                     "Migration Error: Error creating column objectives.type " +
+                        e.toString());
+              }
+            },
+            from46To47: (m, schema) async {
+              print("46 to 47");
+              try {
+                await m.addColumn(schema.wallets, schema.wallets.archived);
+              } catch (e) {
+                print(
+                    "Migration Error: Error creating column wallets.archived " +
+                        e.toString());
+              }
+              try {
+                await m.addColumn(
+                    schema.transactions, schema.transactions.pinned);
+              } catch (e) {
+                print(
+                    "Migration Error: Error creating column transactions.pinned " +
+                        e.toString());
+              }
+              try {
+                await m.addColumn(
+                    schema.categories, schema.categories.archived);
+              } catch (e) {
+                print(
+                    "Migration Error: Error creating column categories.archived " +
                         e.toString());
               }
             },
@@ -2392,12 +2421,24 @@ class FinanceDatabase extends _$FinanceDatabase {
   }
 
   Stream<List<TransactionWallet>> watchAllWallets(
-      {String? searchFor, int? limit, int? offset}) {
+      {String? searchFor,
+      int? limit,
+      int? offset,
+      bool hideArchived = false,
+      bool archivedLast = false}) {
     return (select(wallets)
-          ..where((w) => (searchFor == null
-              ? Constant(true)
-              : w.name.collate(Collate.noCase).like("%" + (searchFor) + "%")))
-          ..orderBy([(w) => OrderingTerm.asc(w.order)])
+          ..where((w) => ((searchFor == null
+                  ? Constant(true)
+                  : w.name
+                      .collate(Collate.noCase)
+                      .like("%" + (searchFor) + "%")) &
+              (hideArchived == true
+                  ? w.archived.equals(false)
+                  : Constant(true))))
+          ..orderBy([
+            if (archivedLast) (w) => OrderingTerm.asc(w.archived),
+            (w) => OrderingTerm.asc(w.order),
+          ])
           ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
         .watch();
   }
@@ -2405,7 +2446,9 @@ class FinanceDatabase extends _$FinanceDatabase {
   Stream<List<WalletWithDetails>> watchAllWalletsWithDetails(
       {String? searchFor,
       HomePageWidgetDisplay? homePageWidgetDisplay,
-      bool mergeLikeCurrencies = false}) {
+      bool mergeLikeCurrencies = false,
+      bool hideArchived = false,
+      bool archivedLast = false}) {
     JoinedSelectStatement<HasResultSet, dynamic> query;
     final totalCount = transactions.transactionPk.count();
     final totalSpent =
@@ -2419,8 +2462,14 @@ class FinanceDatabase extends _$FinanceDatabase {
                   ? Constant(true)
                   : w.name
                       .collate(Collate.noCase)
-                      .like("%" + (searchFor) + "%"))))
-          ..orderBy([(w) => OrderingTerm.asc(w.order)]))
+                      .like("%" + (searchFor) + "%")) &
+              (hideArchived == true
+                  ? w.archived.equals(false)
+                  : Constant(true))))
+          ..orderBy([
+            if (archivedLast) (w) => OrderingTerm.asc(w.archived),
+            (w) => OrderingTerm.asc(w.order),
+          ]))
         .join([
       leftOuterJoin(
           transactions, transactions.walletFk.equalsExp(wallets.walletPk)),
@@ -4212,6 +4261,12 @@ class FinanceDatabase extends _$FinanceDatabase {
     else if (budget.reoccurrence == BudgetReoccurence.daily &&
         budget.periodLength >= maxTimePeriodDays)
       budget = budget.copyWith(periodLength: maxTimePeriodDays);
+    else if (budget.reoccurrence == BudgetReoccurence.biweekly &&
+        budget.periodLength >= maxTimePeriodWeeks ~/ 2)
+      budget = budget.copyWith(periodLength: maxTimePeriodWeeks ~/ 2);
+    else if (budget.reoccurrence == BudgetReoccurence.quarterly &&
+        budget.periodLength >= maxTimePeriodMonths ~/ 3)
+      budget = budget.copyWith(periodLength: maxTimePeriodMonths ~/ 3);
 
     if (budget.periodLength <= 0) budget = budget.copyWith(periodLength: 1);
 

@@ -416,6 +416,7 @@ Future<int> downloadTransactionsFromBudgets(
               iconName: transactionDecoded["categoryIcon"],
               colour: transactionDecoded["categoryColour"],
               methodAdded: MethodAdded.shared,
+              archived: false,
             ),
           );
           selectedCategory = await database
@@ -445,6 +446,7 @@ Future<int> downloadTransactionsFromBudgets(
             sharedDateUpdated: DateTime.now(),
             sharedStatus: SharedStatus.shared,
             sharedReferenceBudgetPk: sharedBudget.budgetPk,
+            pinned: false,
           ),
         );
         if (transactionDecoded["ownerEmail"] != null)

@@ -206,6 +206,7 @@ Future<Transaction?> processAddTransactionFromParams(
       paid: true,
       skipPaid: false,
       methodAdded: MethodAdded.appLink,
+      pinned: false,
     ),
     insert: true,
   );

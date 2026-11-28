@@ -87,6 +87,7 @@ void main() {
           income: false,
           paid: true,
           skipPaid: false,
+          pinned: false,
         ),
         category: TransactionCategory(
           categoryPk: 'cat1',
@@ -97,6 +98,7 @@ void main() {
           dateTimeModified: null,
           order: 0,
           income: false,
+          archived: false,
         ),
       );
 
@@ -114,6 +116,7 @@ void main() {
           income: false,
           paid: true,
           skipPaid: false,
+          pinned: false,
         ),
         category: TransactionCategory(
           categoryPk: 'cat1',
@@ -124,6 +127,7 @@ void main() {
           dateTimeModified: null,
           order: 0,
           income: false,
+          archived: false,
         ),
       );
 
@@ -141,6 +145,7 @@ void main() {
           income: false,
           paid: true,
           skipPaid: false,
+          pinned: false,
         ),
         category: TransactionCategory(
           categoryPk: 'cat1',
@@ -151,6 +156,7 @@ void main() {
           dateTimeModified: null,
           order: 0,
           income: false,
+          archived: false,
         ),
       );
 

@@ -90,6 +90,7 @@ Future generatePreviewData() async {
       currency: "usd",
       decimals: 2,
       homePageWidgetDisplay: defaultWalletHomePageWidgetDisplay,
+      archived: false,
     ),
   );
   await database.createOrUpdateWallet(
@@ -104,6 +105,7 @@ Future generatePreviewData() async {
       currency: "eur",
       decimals: 2,
       homePageWidgetDisplay: defaultWalletHomePageWidgetDisplay,
+      archived: false,
     ),
   );
   await database.createOrUpdateWallet(
@@ -118,6 +120,7 @@ Future generatePreviewData() async {
       currency: "btc",
       decimals: 7,
       homePageWidgetDisplay: defaultWalletHomePageWidgetDisplay,
+      archived: false,
     ),
   );
   DateTime tripStart = DateTime.now().subtract(Duration(days: 7));
@@ -186,7 +189,7 @@ Future generatePreviewData() async {
     insert: true,
     Transaction(
       objectiveFk: "10",
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Vacation savings",
       amount: 520.0,
@@ -210,7 +213,7 @@ Future generatePreviewData() async {
     insert: true,
     Transaction(
       objectiveFk: "11",
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Car Payment",
       amount: -500.0,
@@ -234,7 +237,7 @@ Future generatePreviewData() async {
     insert: true,
     Transaction(
       objectiveFk: "11",
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Car Payment",
       amount: -200.0,
@@ -257,7 +260,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Plane Ticket",
       amount: -1000.0,
@@ -281,7 +284,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-        methodAdded: MethodAdded.preview,
+        methodAdded: MethodAdded.preview, pinned: false,
         transactionPk: "-1",
         name: "Phone Bill",
         amount: -25.6,
@@ -305,7 +308,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Coffee",
       amount: -6,
@@ -330,7 +333,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Coffee",
       amount: -10.0,
@@ -355,7 +358,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Restaurant",
       amount: -50.0,
@@ -380,7 +383,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "",
       amount: -22.0,
@@ -405,7 +408,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "",
       amount: -15,
@@ -462,7 +465,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Payroll",
       amount: 580.89,
@@ -486,7 +489,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Payroll",
       amount: 780.55,
@@ -510,7 +513,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Payroll",
       amount: 650.45,
@@ -534,7 +537,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Extra income",
       amount: 0.005,
@@ -559,7 +562,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Clothes",
       amount: -95.0,
@@ -584,7 +587,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "",
       amount: -32.0,
@@ -609,7 +612,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "",
       amount: -8.53,
@@ -634,7 +637,7 @@ Future generatePreviewData() async {
     updateSharedEntry: false,
     insert: true,
     Transaction(
-      methodAdded: MethodAdded.preview,
+      methodAdded: MethodAdded.preview, pinned: false,
       transactionPk: "-1",
       name: "Movie streaming service",
       amount: -15.0,
@@ -706,7 +709,7 @@ Future generatePreviewData() async {
       updateSharedEntry: false,
       insert: true,
       Transaction(
-        methodAdded: MethodAdded.preview,
+        methodAdded: MethodAdded.preview, pinned: false,
         transactionPk: "-1",
         name: "",
         amount: (5 + Random().nextDouble() * 10) * -1,
@@ -737,7 +740,7 @@ Future generatePreviewData() async {
       updateSharedEntry: false,
       insert: true,
       Transaction(
-        methodAdded: MethodAdded.preview,
+        methodAdded: MethodAdded.preview, pinned: false,
         transactionPk: "-1",
         name: "",
         amount: (1 + Random().nextDouble() * 45) * -1,
@@ -768,7 +771,7 @@ Future generatePreviewData() async {
       updateSharedEntry: false,
       insert: true,
       Transaction(
-        methodAdded: MethodAdded.preview,
+        methodAdded: MethodAdded.preview, pinned: false,
         transactionPk: "-1",
         name: "",
         amount: 300 + Random().nextDouble() * 200,
@@ -793,7 +796,7 @@ Future generatePreviewData() async {
   //   for (int i = 0; i < 35000; i++) {
   //     insert.add(
   //       Transaction(
-  //         methodAdded: MethodAdded.preview,
+  //         methodAdded: MethodAdded.preview, pinned: false,
   //         transactionPk: uuid.v4(),
   //         name: "",
   //         amount: -(10 + Random().nextDouble() * 200),
@@ -810,7 +813,7 @@ Future generatePreviewData() async {
   //   for (int i = 0; i < 35000; i++) {
   //     insert.add(
   //       Transaction(
-  //         methodAdded: MethodAdded.preview,
+  //         methodAdded: MethodAdded.preview, pinned: false,
   //         transactionPk: uuid.v4(),
   //         name: "",
   //         amount: -(10 + Random().nextDouble() * 200),
