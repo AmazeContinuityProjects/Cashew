@@ -22,6 +22,7 @@ import 'package:budget/widgets/textWidgets.dart';
 import 'package:budget/widgets/textInput.dart';
 import 'package:budget/widgets/transactionEntry/transactionEntry.dart';
 import 'package:budget/widgets/transactionEntry/transactionLabel.dart';
+import 'package:budget/widgets/util/appLinks.dart';
 import 'package:budget/widgets/util/showDatePicker.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:easy_localization/easy_localization.dart';
@@ -433,6 +434,35 @@ class SelectedTransactionsAppBarMenu extends StatelessWidget {
                           duplicateForNow: false,
                         ),
                       ),
+                    DropdownItemMenu(
+                      id: "export-app-links",
+                      label: "export-app-links".tr() == "export-app-links"
+                          ? "Export App Links"
+                          : "export-app-links".tr(),
+                      icon: appStateSettings["outlinedIcons"]
+                          ? Icons.link_outlined
+                          : Icons.link_rounded,
+                      action: () async {
+                        List<Transaction> transactions =
+                            await database.getTransactionsSortedFromPk(
+                                selectedTransactionPks);
+                        await exportTransactionsAppLinks(
+                          context,
+                          transactions,
+                          shareInsteadOfCopy: true,
+                        );
+                      },
+                      actionOnLongPress: () async {
+                        List<Transaction> transactions =
+                            await database.getTransactionsSortedFromPk(
+                                selectedTransactionPks);
+                        await exportTransactionsAppLinks(
+                          context,
+                          transactions,
+                          shareInsteadOfCopy: false,
+                        );
+                      },
+                    ),
                     DropdownItemMenu(
                       id: "edit",
                       label: "edit".tr(),

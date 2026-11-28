@@ -1,3 +1,4 @@
+import 'package:budget/pages/editAddTransactionOrderPage.dart';
 import 'package:budget/pages/transactionFilters.dart';
 import 'package:budget/pages/upcomingOverdueTransactionsPage.dart';
 import 'package:budget/struct/defaultPreferences.dart';
@@ -353,6 +354,7 @@ class TransactionsSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        AddTransactionFlowSetting(),
         TransactionLayoutSetting(),
         GroupTransferTransactionsSettingToggle(),
         AutoPayTransactionsSetting(),
@@ -364,6 +366,27 @@ class TransactionsSettings extends StatelessWidget {
         SubcategoryIconSettingToggle(),
         PromptUpcomingAmountSettingToggle(),
       ],
+    );
+  }
+}
+
+class AddTransactionFlowSetting extends StatelessWidget {
+  const AddTransactionFlowSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContainerOpenPage(
+      openPage: const EditAddTransactionOrderPage(),
+      title: "add-transaction-flow".tr() == "add-transaction-flow"
+          ? "Add Transaction Flow"
+          : "add-transaction-flow".tr(),
+      description: "customize-prompts-order-description".tr() ==
+              "customize-prompts-order-description"
+          ? "Reorder or disable prompts when creating a transaction"
+          : "customize-prompts-order-description".tr(),
+      icon: appStateSettings["outlinedIcons"]
+          ? Icons.tune_outlined
+          : Icons.tune_rounded,
     );
   }
 }

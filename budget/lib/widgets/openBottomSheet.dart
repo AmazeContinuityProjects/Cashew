@@ -1,5 +1,6 @@
 import 'package:budget/functions.dart';
 import 'package:budget/struct/settings.dart';
+import 'package:budget/widgets/framework/popupFramework.dart';
 import 'package:budget/widgets/navigationSidebar.dart';
 import 'package:budget/widgets/textInput.dart';
 import 'package:flutter/material.dart';
@@ -244,6 +245,29 @@ bool checkIfDefaultThemeData(BuildContext? context) {
   } catch (e) {
     return true;
   }
+}
+
+Future<T?> openSelectableItemsBottomSheet<T>(
+  BuildContext context, {
+  required String title,
+  required List<T> items,
+  required Widget Function(BuildContext context, T item) itemBuilder,
+  Widget? action,
+}) async {
+  return await openBottomSheet(
+    context,
+    PopupFramework(
+      title: title,
+      hasPadding: false,
+      outsideExtraWidget: action,
+      child: ListView.builder(
+        shrinkWrap: true,
+        physics: const ClampingScrollPhysics(),
+        itemCount: items.length,
+        itemBuilder: (context, index) => itemBuilder(context, items[index]),
+      ),
+    ),
+  );
 }
 
 // openBottomSheetWithKeyboard(context, child,

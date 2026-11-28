@@ -550,3 +550,89 @@ Map<String, String> parseAppLink(Uri uri) {
 
   return params;
 }
+
+String createTransactionAppLink(
+  Transaction transaction, {
+  String? categoryName,
+  String? subcategoryName,
+  String? walletName,
+}) {
+  Map<String, String> params = {
+    "amount": transaction.amount.abs().toString(),
+  };
+  if (transaction.name.isNotEmpty) params["title"] = transaction.name;
+  if (transaction.note.isNotEmpty) params["note"] = transaction.note;
+  if (transaction.categoryFk.isNotEmpty) {
+    params["categoryPk"] = transaction.categoryFk;
+  }
+  if (categoryName != null && categoryName.isNotEmpty) {
+    params["category"] = categoryName;
+  }
+  if (transaction.subCategoryFk != null &&
+      transaction.subCategoryFk!.isNotEmpty) {
+    params["subcategoryPk"] = transaction.subCategoryFk!;
+  }
+  if (subcategoryName != null && subcategoryName.isNotEmpty) {
+    params["subcategory"] = subcategoryName;
+  }
+  if (transaction.walletFk.isNotEmpty) {
+    params["walletPk"] = transaction.walletFk;
+  }
+  if (walletName != null && walletName.isNotEmpty) {
+    params["account"] = walletName;
+  }
+  params["date"] = transaction.dateCreated.toIso8601String();
+
+  return Uri(
+    scheme: "https",
+    host: "cashewapp.web.app",
+    path: "/addTransactionRoute",
+    queryParameters: params,
+  ).toString();
+}
+
+Future<void> exportTransactionAppLink(
+  BuildContext context,
+  Transaction transaction, {
+  String? categoryName,
+  String? subcategoryName,
+  String? walletName,
+  bool shareInsteadOfCopy = false,
+}) async {
+  String link = createTransactionAppLink(
+    transaction,
+    categoryName: categoryName,
+    subcategoryName: subcategoryName,
+    walletName: walletName,
+  );
+  if (shareInsteadOfCopy && !kIsWeb) {
+    shareToClipboard(link, context: context);
+  } else {
+    copyToClipboard(
+      link,
+      customSnackbarDescription: "App Link copied to clipboard",
+    );
+  }
+}
+
+Future<void> exportTransactionsAppLinks(
+  BuildContext context,
+  List<Transaction> transactions, {
+  bool shareInsteadOfCopy = false,
+}) async {
+  List<String> links = [];
+  AllWallets allWallets = Provider.of<AllWallets>(context, listen: false);
+  for (var t in transactions) {
+    String? wName = allWallets.indexedByPk[t.walletFk]?.name;
+    links.add(createTransactionAppLink(t, walletName: wName));
+  }
+  String outString = links.join("\n");
+  if (shareInsteadOfCopy && !kIsWeb) {
+    shareToClipboard(outString, context: context);
+  } else {
+    copyToClipboard(
+      outString,
+      customSnackbarDescription: "App Links copied to clipboard",
+    );
+  }
+}

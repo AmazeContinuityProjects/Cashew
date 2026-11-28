@@ -45,6 +45,7 @@ import 'package:budget/widgets/saveBottomButton.dart';
 import 'package:budget/widgets/transactionEntry/transactionEntry.dart';
 import 'package:budget/widgets/transactionEntry/transactionEntryTypeButton.dart';
 import 'package:budget/widgets/transactionEntry/transactionLabel.dart';
+import 'package:budget/widgets/util/appLinks.dart';
 import 'package:budget/widgets/util/contextMenu.dart';
 import 'package:budget/widgets/util/showDatePicker.dart';
 import 'package:budget/widgets/viewAllTransactionsButton.dart';
@@ -785,33 +786,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         }
         await premiumPopupAddTransaction(context);
         if (widget.startInitialAddTransactionSequence == false) return;
-        if (appStateSettings["askForTransactionTitle"]) {
-          openBottomSheet(
-            context,
-            // Only allow full snap when entering a title
-            popupWithKeyboard: true,
-            SelectTitle(
-              selectedTitle: selectedTitle,
-              setSelectedNote: setSelectedNoteController,
-              setSelectedTitle: setSelectedTitleController,
-              setSelectedCategory: setSelectedCategory,
-              setSelectedSubCategory: setSelectedSubCategory,
-              next: () {
-                afterSetTitle();
-              },
-              noteInputController: _noteInputController,
-              setSelectedNoteController: setSelectedNoteController,
-              setSelectedDateTime: (DateTime date) {
-                setState(() {
-                  selectedDate = date;
-                });
-              },
-              selectedDate: widget.selectedDate,
-            ),
-          );
-        } else {
-          afterSetTitle();
-        }
+        runPromptFlow(stepIndex: 0);
       });
     }
     if (widget.selectedBudget != null) {
@@ -903,50 +878,121 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     }
   }
 
-  Future afterSetTitle() async {
-    MainAndSubcategory mainAndSubcategory = await selectCategorySequence(
-      context,
-      selectedCategory: selectedCategory,
-      setSelectedCategory: (TransactionCategory category) {
-        setSelectedCategory(category,
-            setIncome: initiallySettingSelectedIncome == false);
-      },
-      selectedSubCategory: selectedSubCategory,
-      setSelectedSubCategory: setSelectedSubCategory,
-      setSelectedIncome: (value) {
-        setSelectedIncome(value == true, initiallySetting: value != null);
-      },
-      skipIfSet: true,
-      selectedIncomeInitial: null,
-      extraWidgetAfter: Column(
-        children: [
-          SelectAddedBudget(
-            setSelectedBudget: setSelectedBudgetPk,
-            selectedBudgetPk: selectedBudgetPk,
-            extraHorizontalPadding: 13,
-            wrapped: false,
-          ),
-          SelectObjective(
-            setSelectedObjective: setSelectedObjectivePk,
-            selectedObjectivePk: selectedObjectivePk,
-            extraHorizontalPadding: 13,
-            wrapped: false,
-            objectiveType: ObjectiveType.goal,
-          ),
-        ],
-      ),
-    );
+  List<String> getActivePromptsOrder() {
+    List<dynamic> raw = appStateSettings["promptsOrder"] ??
+        ["title", "category", "amount"];
+    List<String> order = raw.map((e) => e.toString()).toList();
+    List<String> active = [];
+    for (String step in order) {
+      if (step == "title" &&
+          (appStateSettings["askForTransactionTitle"] ?? true)) {
+        active.add("title");
+      } else if (step == "category" &&
+          (appStateSettings["askForTransactionCategory"] ?? true)) {
+        active.add("category");
+      } else if (step == "amount" &&
+          (appStateSettings["askForTransactionAmount"] ?? true)) {
+        active.add("amount");
+      }
+    }
+    return active;
+  }
 
-    if (mainAndSubcategory.main != null &&
-        mainAndSubcategory.ignoredSubcategorySelection == false) {
+  Future<void> runPromptFlow({int stepIndex = 0}) async {
+    List<String> activeSteps = getActivePromptsOrder();
+    if (stepIndex >= activeSteps.length) {
+      return;
+    }
+    String step = activeSteps[stepIndex];
+    bool isLast = (stepIndex == activeSteps.length - 1);
+
+    if (step == "title") {
+      openBottomSheet(
+        context,
+        popupWithKeyboard: true,
+        SelectTitle(
+          selectedTitle: selectedTitle,
+          setSelectedNote: setSelectedNoteController,
+          setSelectedTitle: setSelectedTitleController,
+          setSelectedCategory: setSelectedCategory,
+          setSelectedSubCategory: setSelectedSubCategory,
+          next: () {
+            runPromptFlow(stepIndex: stepIndex + 1);
+          },
+          noteInputController: _noteInputController,
+          setSelectedNoteController: setSelectedNoteController,
+          setSelectedDateTime: (DateTime date) {
+            setState(() {
+              selectedDate = date;
+            });
+          },
+          selectedDate: widget.selectedDate,
+        ),
+      );
+    } else if (step == "category") {
+      MainAndSubcategory mainAndSubcategory = await selectCategorySequence(
+        context,
+        selectedCategory: selectedCategory,
+        setSelectedCategory: (TransactionCategory category) {
+          setSelectedCategory(category,
+              setIncome: initiallySettingSelectedIncome == false);
+        },
+        selectedSubCategory: selectedSubCategory,
+        setSelectedSubCategory: setSelectedSubCategory,
+        setSelectedIncome: (value) {
+          setSelectedIncome(value == true, initiallySetting: value != null);
+        },
+        skipIfSet: true,
+        selectedIncomeInitial: null,
+        extraWidgetAfter: Column(
+          children: [
+            SelectAddedBudget(
+              setSelectedBudget: setSelectedBudgetPk,
+              selectedBudgetPk: selectedBudgetPk,
+              extraHorizontalPadding: 13,
+              wrapped: false,
+            ),
+            SelectObjective(
+              setSelectedObjective: setSelectedObjectivePk,
+              selectedObjectivePk: selectedObjectivePk,
+              extraHorizontalPadding: 13,
+              wrapped: false,
+              objectiveType: ObjectiveType.goal,
+            ),
+          ],
+        ),
+      );
+
+      if (mainAndSubcategory.main != null &&
+          mainAndSubcategory.ignoredSubcategorySelection == false) {
+        if (!isLast) {
+          runPromptFlow(stepIndex: stepIndex + 1);
+        }
+      }
+    } else if (step == "amount") {
       selectAmountPopup(
         next: () async {
-          await addTransaction();
-          popRoute(context);
-          popRoute(context);
+          if (isLast) {
+            await addTransaction();
+            popRoute(context);
+            popRoute(context);
+          } else {
+            popRoute(context);
+            runPromptFlow(stepIndex: stepIndex + 1);
+          }
         },
-        nextLabel: textAddTransaction,
+        nextLabel: isLast ? textAddTransaction : "next".tr(),
       );
+    }
+  }
+
+  Future afterSetTitle() async {
+    List<String> activeSteps = getActivePromptsOrder();
+    int titleIndex = activeSteps.indexOf("title");
+    if (titleIndex != -1) {
+      await runPromptFlow(stepIndex: titleIndex + 1);
+    } else {
+      await runPromptFlow(stepIndex: 0);
     }
   }
 
@@ -2080,6 +2126,27 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           }
         },
         actions: [
+          if (widget.transaction != null)
+            IconButton(
+              padding: EdgeInsetsDirectional.all(15),
+              tooltip: "export-app-link".tr() == "export-app-link"
+                  ? "Export App Link"
+                  : "export-app-link".tr(),
+              onPressed: () async {
+                Transaction currentTx = await createTransaction();
+                await exportTransactionAppLink(
+                  context,
+                  currentTx,
+                  categoryName: selectedCategory?.name,
+                  subcategoryName: selectedSubCategory?.name,
+                  walletName: getSelectedWallet(listen: false)?.name,
+                  shareInsteadOfCopy: true,
+                );
+              },
+              icon: Icon(appStateSettings["outlinedIcons"]
+                  ? Icons.link_outlined
+                  : Icons.link_rounded),
+            ),
           widget.transaction != null
               ? IconButton(
                   padding: EdgeInsetsDirectional.all(15),
@@ -2329,8 +2396,28 @@ class _DateButtonState extends State<DateButton> {
     String wordedDateShort = getWordedDateShort(selectedDate,
         includeYear: selectedDate.year != DateTime.now().year);
 
-    return Tappable(
-      color: Colors.transparent,
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragEnd: (DragEndDetails details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity > 120) {
+          // Swiped right -> previous day
+          HapticFeedback.lightImpact();
+          setState(() {
+            selectedDate = selectedDate.subtract(const Duration(days: 1));
+          });
+          widget.setSelectedDate(selectedDate);
+        } else if (velocity < -120) {
+          // Swiped left -> next day
+          HapticFeedback.lightImpact();
+          setState(() {
+            selectedDate = selectedDate.add(const Duration(days: 1));
+          });
+          widget.setSelectedDate(selectedDate);
+        }
+      },
+      child: Tappable(
+        color: Colors.transparent,
       onLongPress: () {
         if (DateTime(
               selectedDate.year,
@@ -2440,8 +2527,9 @@ class _DateButtonState extends State<DateButton> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 class SelectTitle extends StatefulWidget {
@@ -3886,6 +3974,78 @@ Future<MainAndSubcategory> selectCategorySequence(
   bool allowReorder = true,
 }) async {
   MainAndSubcategory mainAndSubcategory = MainAndSubcategory();
+  if (skipIfSet == true && selectedCategory != null) {
+    mainAndSubcategory.main = selectedCategory;
+    int subCategoriesOfMain = await database
+        .getAmountOfSubCategories(selectedCategory.categoryPk);
+    if (subCategoriesOfMain > 0 && selectedSubCategory == null) {
+      dynamic result2 = await openBottomSheet(
+        context,
+        PopupFramework(
+          title: "select-subcategory".tr(),
+          child: SelectCategory(
+            skipIfSet: skipIfSet,
+            selectedCategory: selectedSubCategory,
+            setSelectedCategory: setSelectedSubCategory,
+            mainCategoryPks: [selectedCategory.categoryPk],
+            allowRearrange: false,
+            header: [
+              LayoutBuilder(builder: (context, constraints) {
+                return Column(
+                  children: [
+                    Tappable(
+                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      onTap: () {
+                        if (setSelectedSubCategory != null)
+                          setSelectedSubCategory(null);
+                        popRoute(context, false);
+                      },
+                      borderRadius: 18,
+                      child: Container(
+                        height: constraints.maxWidth < 70
+                            ? constraints.maxWidth
+                            : 66,
+                        width: constraints.maxWidth < 70
+                            ? constraints.maxWidth
+                            : 66,
+                        child: Center(
+                          child: Icon(
+                            appStateSettings["outlinedIcons"]
+                                ? Icons.close_outlined
+                                : Icons.close_rounded,
+                            size: 30,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        top: 5,
+                        start: 3,
+                        end: 3,
+                      ),
+                      child: TextFont(
+                        text: "none".tr(),
+                        fontSize: 12,
+                        maxLines: 1,
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            ],
+          ),
+        ),
+      );
+      if (result2 != null && result2 is TransactionCategory) {
+        mainAndSubcategory.sub = result2;
+      }
+    }
+    return mainAndSubcategory;
+  }
   dynamic result = await openBottomSheet(
     context,
     SelectCategoryWithIncomeExpenseSelector(
@@ -4840,11 +5000,79 @@ class SelectSubcategoryChips extends StatelessWidget {
                         getLabel: (TransactionCategory category) {
                           return category.name;
                         },
-                        extraWidgetAfter: SelectChipsAddButtonExtraWidget(
-                          openPage: AddCategoryPage(
-                            routesToPopAfterDelete: RoutesToPopAfterDelete.One,
-                            mainCategoryPkWhenSubCategory: selectedCategoryPk,
-                          ),
+                        extraWidgetAfter: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (subCategories.length > 3)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                    start: 4, end: 4),
+                                child: Tappable(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .secondaryContainer
+                                      .withOpacity(0.5),
+                                  borderRadius: 14,
+                                  onTap: () {
+                                    openSelectableItemsBottomSheet<
+                                        TransactionCategory>(
+                                      context,
+                                      title: "select-subcategory".tr(),
+                                      items: subCategories,
+                                      itemBuilder: (context, cat) => ListTile(
+                                        leading: CategoryIcon(
+                                          category: cat,
+                                          size: 28,
+                                        ),
+                                        title: TextFont(text: cat.name),
+                                        trailing: selectedSubCategoryPk ==
+                                                cat.categoryPk
+                                            ? Icon(Icons.check_rounded,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .primary)
+                                            : null,
+                                        onTap: () {
+                                          setSelectedSubCategory(cat);
+                                          popRoute(context);
+                                        },
+                                      ),
+                                    );
+                                  },
+                                  child: Padding(
+                                    padding:
+                                        const EdgeInsetsDirectional.symmetric(
+                                            horizontal: 10, vertical: 7),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          appStateSettings["outlinedIcons"]
+                                              ? Icons.expand_more_outlined
+                                              : Icons.expand_more_rounded,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        TextFont(
+                                          text: "all".tr() == "all"
+                                              ? "All"
+                                              : "all".tr(),
+                                          fontSize: 13,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            SelectChipsAddButtonExtraWidget(
+                              openPage: AddCategoryPage(
+                                routesToPopAfterDelete:
+                                    RoutesToPopAfterDelete.One,
+                                mainCategoryPkWhenSubCategory:
+                                    selectedCategoryPk,
+                              ),
+                            ),
+                          ],
                         ),
                         getAvatar: (TransactionCategory category) {
                           return LayoutBuilder(builder: (context, constraints) {

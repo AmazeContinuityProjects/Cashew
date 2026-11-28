@@ -1074,6 +1074,7 @@ class TransferBalancePopup extends StatefulWidget {
     this.initialTitle,
     this.initialObjectiveLoanPk,
     this.initialIsNegative,
+    this.initialCustomExchangeRate,
     super.key,
   });
   final TransactionWallet? wallet;
@@ -1084,6 +1085,7 @@ class TransferBalancePopup extends StatefulWidget {
   final String? initialTitle;
   final String? initialObjectiveLoanPk;
   final bool? initialIsNegative;
+  final double? initialCustomExchangeRate;
 
   @override
   State<TransferBalancePopup> createState() => _TransferBalancePopupState();
@@ -1097,6 +1099,7 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
   TransactionWallet? walletTo;
   TransactionCategory? selectedCategory;
   TransactionCategory? selectedSubCategory;
+  late double? customExchangeRate = widget.initialCustomExchangeRate;
   late TimeOfDay? selectedTime = widget.initialDate != null
       ? TimeOfDay(
           hour: widget.initialDate!.hour, minute: widget.initialDate!.minute)
@@ -1111,6 +1114,20 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
           ? widget.wallet
           : Provider.of<AllWallets>(context, listen: false)
               .indexedByPk[appStateSettings["selectedWalletPk"]];
+
+  double getDefaultExchangeRate(AllWallets allWallets) {
+    if (walletFrom == null || walletTo == null) return 1.0;
+    double fromRatio =
+        amountRatioToPrimaryCurrencyGivenPk(allWallets, walletFrom!.walletPk);
+    double toRatio =
+        amountRatioToPrimaryCurrencyGivenPk(allWallets, walletTo!.walletPk);
+    if (toRatio == 0) return 1.0;
+    return fromRatio / toRatio;
+  }
+
+  double getEffectiveExchangeRate(AllWallets allWallets) {
+    return customExchangeRate ?? getDefaultExchangeRate(allWallets);
+  }
 
   // double transferFee = 0;
 
@@ -1265,13 +1282,25 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
         getWalletStringName(allWallets, walletTo);
 
     String note = "transferred-balance".tr() + "\n" + transferString;
+    if (customExchangeRate != null) {
+      note += "\n" +
+          "1 ${walletFrom.currency?.toUpperCase()} = ${customExchangeRate!.toStringAsFixed(4)} ${walletTo!.currency?.toUpperCase()}";
+    }
 
     // Want these times to be the same so we know the pairing of balance corrections
     DateTime selectedDateTimeSetToNow = selectedDateTime ?? DateTime.now();
 
+    double targetAmount;
+    if (customExchangeRate != null) {
+      double fromAmt = enteredAmount.abs() * (isNegative ? -1 : 1);
+      targetAmount = fromAmt * customExchangeRate!;
+    } else {
+      targetAmount = enteredAmount *
+          getAmountRatioWalletTransferTo(allWallets, walletTo!.walletPk);
+    }
+
     String? transactionPk = await createCorrectionTransaction(
-      enteredAmount *
-          getAmountRatioWalletTransferTo(allWallets, walletTo!.walletPk),
+      targetAmount,
       walletTo!,
       note: note,
       dateTime: selectedDateTimeSetToNow.add(Duration(seconds: 1)),
@@ -1498,6 +1527,108 @@ class _TransferBalancePopupState extends State<TransferBalancePopup> {
               }),
             ],
           ),
+          if (walletFrom != null &&
+              walletTo != null &&
+              walletFrom!.currency != walletTo!.currency)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: 8, bottom: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Tappable(
+                    color: customExchangeRate != null
+                        ? Theme.of(context)
+                            .colorScheme
+                            .primaryContainer
+                            .withOpacity(0.7)
+                        : getColor(context, "lightDarkAccentHeavyLight"),
+                    borderRadius: 10,
+                    onTap: () async {
+                      await openBottomSheet(
+                        context,
+                        fullSnap: true,
+                        PopupFramework(
+                          title: "exchange-rate".tr() == "exchange-rate"
+                              ? "Exchange Rate"
+                              : "exchange-rate".tr(),
+                          subtitle:
+                              "1 ${walletFrom!.currency?.toUpperCase()} → ${walletTo!.currency?.toUpperCase()}",
+                          hasPadding: false,
+                          underTitleSpace: false,
+                          child: SelectAmount(
+                            padding: const EdgeInsetsDirectional.symmetric(
+                                horizontal: 18),
+                            onlyShowCurrencyIcon: true,
+                            allowZero: false,
+                            allDecimals: true,
+                            convertToMoney: false,
+                            amountPassed: (customExchangeRate ??
+                                    getDefaultExchangeRate(
+                                        Provider.of<AllWallets>(context,
+                                            listen: false)))
+                                .toString(),
+                            setSelectedAmount: (amount, __) {
+                              setState(() {
+                                customExchangeRate = amount > 0 ? amount : null;
+                              });
+                            },
+                            next: () => popRoute(context),
+                            nextLabel: "set-amount".tr(),
+                            enableWalletPicker: false,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 10, vertical: 6),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            appStateSettings["outlinedIcons"]
+                                ? Icons.currency_exchange_outlined
+                                : Icons.currency_exchange_rounded,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 6),
+                          TextFont(
+                            text:
+                                "1 ${walletFrom!.currency?.toUpperCase()} = ${getEffectiveExchangeRate(Provider.of<AllWallets>(context)).toStringAsFixed(4)} ${walletTo!.currency?.toUpperCase()}" +
+                                    (customExchangeRate != null
+                                        ? " (Custom)"
+                                        : ""),
+                            fontSize: 13,
+                            fontWeight: customExchangeRate != null
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (customExchangeRate != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 6),
+                      child: IconButton(
+                        tooltip:
+                            "reset".tr() == "reset" ? "Reset" : "reset".tr(),
+                        icon: Icon(
+                          appStateSettings["outlinedIcons"]
+                              ? Icons.restart_alt_outlined
+                              : Icons.restart_alt_rounded,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            customExchangeRate = null;
+                          });
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
           SelectAmount(
             amountTappableBuilder: (onLongPress, amountConverted) {
               return Padding(

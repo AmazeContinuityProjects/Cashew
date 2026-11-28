@@ -15,6 +15,7 @@ class TransferBalancePage extends StatelessWidget {
     this.initialTitle,
     this.initialObjectiveLoanPk,
     this.initialIsNegative,
+    this.initialCustomExchangeRate,
     super.key,
   });
 
@@ -26,6 +27,7 @@ class TransferBalancePage extends StatelessWidget {
   final String? initialTitle;
   final String? initialObjectiveLoanPk;
   final bool? initialIsNegative;
+  final double? initialCustomExchangeRate;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,7 @@ class TransferBalancePage extends StatelessWidget {
           initialTitle: initialTitle,
           initialObjectiveLoanPk: initialObjectiveLoanPk,
           initialIsNegative: initialIsNegative,
+          initialCustomExchangeRate: initialCustomExchangeRate,
         ),
       ],
     );
@@ -52,12 +55,14 @@ void openTransferBalancePage(
   BuildContext context, {
   TransactionWallet? wallet,
   bool allowEditWallet = true,
+  double? initialCustomExchangeRate,
 }) {
   pushRoute(
     context,
     TransferBalancePage(
       wallet: wallet,
       allowEditWallet: allowEditWallet,
+      initialCustomExchangeRate: initialCustomExchangeRate,
     ),
   );
 }
