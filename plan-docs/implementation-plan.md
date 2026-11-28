@@ -81,10 +81,11 @@
 ## Phase 2 — Medium Features & Schema Migrations (v47+)
 
 > [!NOTE]
-> **Batches 1, 2 & 3 Complete & Verified (`#89`, `#90`, `#95`, `#96`, `#100`, `#101`):**
+> **Batches 1, 2, 3 & 4 Complete & Verified (`#89`, `#90`, `#95`, `#96`, `#100`, `#101`, `#105`, `#106`):**
 > - **Batch 1 (Schema Migrations v47):** Issues `#68`, `#69`, `#70`, `#71` implemented, Drift regenerated (`tables.g.dart`), schema dump `drift_schema_v47.json` created, verified with 0 analyzer errors and 60/60 tests passing (`phase2_batch1_test.dart`).
 > - **Batch 2 (Core Feature Blocks):** Issues `#72`, `#73`, `#74`, `#75`, `#76`, `#77` implemented, verified with 0 analyzer errors and 72/72 tests passing (`phase2_batch2_test.dart`).
 > - **Batch 3 (Transaction Flows & Links):** Issues `#78`, `#79`, `#80`, `#81`, `#82` implemented, verified with 0 analyzer errors and 83/83 tests passing (`phase2_batch3_test.dart`).
+> - **Batch 4 (Reporting & Visuals):** Issues `#83`, `#84`, `#85`, `#86`, `#87` implemented, verified with 0 analyzer errors and 94/94 tests passing (`phase2_batch4_test.dart`).
 
 1. **Database Schema Additions (`budget/lib/database/tables.dart`):**
    - [x] Extend `BudgetReoccurence` enum with `biweekly` and `quarterly` (6.0.0) + migration + UI — **Issue #68**
@@ -104,6 +105,11 @@
    - [x] **Swipe Dates in Add Transaction** (`DateButton` horizontal swipe) — **Issue #80**
    - [x] **App Links Export** for selected & repetitive transactions (`appLinks.dart`) — **Issue #81**
    - [x] **Custom Exchange Rate on Balance Transfer** (`transferBalancePage.dart`) — **Issue #82**
+   - [x] **Pages Framework & Page Info Section** (`PageInfo` in `pageFramework.dart`) — **Issue #83**
+   - [x] **Subscription Page Graph Visual** (`SubscriptionGraphVisual` in `subscriptionsPage.dart`) — **Issue #84**
+   - [x] **New Progress Bar Pill Style** (`ProgressBarStyle.pill` in `progressBar.dart`) — **Issue #85**
+   - [x] **Account Filter for All-Transaction Budgets** (`walletFks` in `editBudgetPage.dart`) — **Issue #86**
+   - [x] **Budget Spending Limit Total Type & Sorting** (`editBudgetPage.dart`, `budgetPage.dart`) — **Issue #87**
    - [ ] **Pin Transactions UI / Homepage** (`pages/homePage/homePagePinnedTransactions.dart`, `widgets/pinnedTransactions.dart`).
    - [ ] **Currency Symbols Fallback Font** (`NotoSans-Regular-Currency-Symbols-Fallback.otf` as `Fallback` family).
 
