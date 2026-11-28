@@ -81,11 +81,12 @@
 ## Phase 2 — Medium Features & Schema Migrations (v47+)
 
 > [!NOTE]
-> **Batches 1, 2, 3 & 4 Complete & Verified (`#89`, `#90`, `#95`, `#96`, `#100`, `#101`, `#105`, `#106`):**
+> **Batches 1, 2, 3, 4 & 5 Complete & Verified (`#89`, `#90`, `#95`, `#96`, `#100`, `#101`, `#105`, `#106`, `#110`, `#111`):**
 > - **Batch 1 (Schema Migrations v47):** Issues `#68`, `#69`, `#70`, `#71` implemented, Drift regenerated (`tables.g.dart`), schema dump `drift_schema_v47.json` created, verified with 0 analyzer errors and 60/60 tests passing (`phase2_batch1_test.dart`).
 > - **Batch 2 (Core Feature Blocks):** Issues `#72`, `#73`, `#74`, `#75`, `#76`, `#77` implemented, verified with 0 analyzer errors and 72/72 tests passing (`phase2_batch2_test.dart`).
 > - **Batch 3 (Transaction Flows & Links):** Issues `#78`, `#79`, `#80`, `#81`, `#82` implemented, verified with 0 analyzer errors and 83/83 tests passing (`phase2_batch3_test.dart`).
 > - **Batch 4 (Reporting & Visuals):** Issues `#83`, `#84`, `#85`, `#86`, `#87` implemented, verified with 0 analyzer errors and 94/94 tests passing (`phase2_batch4_test.dart`).
+> - **Batch 5 (Windows Interop & List Refinements):** Issues `#34`, `#88`, `#89`, `#91`, `#92` implemented, verified with 0 analyzer errors and 104/104 tests passing (`phase2_batch5_test.dart`).
 
 1. **Database Schema Additions (`budget/lib/database/tables.dart`):**
    - [x] Extend `BudgetReoccurence` enum with `biweekly` and `quarterly` (6.0.0) + migration + UI — **Issue #68**
@@ -110,6 +111,11 @@
    - [x] **New Progress Bar Pill Style** (`ProgressBarStyle.pill` in `progressBar.dart`) — **Issue #85**
    - [x] **Account Filter for All-Transaction Budgets** (`walletFks` in `editBudgetPage.dart`) — **Issue #86**
    - [x] **Budget Spending Limit Total Type & Sorting** (`editBudgetPage.dart`, `budgetPage.dart`) — **Issue #87**
+   - [x] **Single-Instance Windows Protocol Forwarding** (`main.cpp`, `flutter_window.cpp`) — **Issue #34**
+   - [x] **Monthly Account Breakdown & Filter Banners** (`transactionsListPage.dart`) — **Issue #88**
+   - [x] **Average Daily Spending & Remaining Count Metrics** (`walletDetailsPage.dart`) — **Issue #89**
+   - [x] **Edit More Page Shortcuts Customization** (`settingsPage.dart`) — **Issue #91**
+   - [x] **CSV Discard Changes Warning & Preview Column Selection** (`importCSV.dart`) — **Issue #92**
    - [ ] **Pin Transactions UI / Homepage** (`pages/homePage/homePagePinnedTransactions.dart`, `widgets/pinnedTransactions.dart`).
    - [ ] **Currency Symbols Fallback Font** (`NotoSans-Regular-Currency-Symbols-Fallback.otf` as `Fallback` family).
 
