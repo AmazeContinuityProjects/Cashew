@@ -1,5 +1,7 @@
 import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart';
+import 'package:budget/struct/currencyFunctions.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:budget/pages/addBudgetPage.dart';
 import 'package:budget/pages/addTransactionPage.dart';
 import 'package:budget/pages/upcomingOverdueTransactionsPage.dart';
@@ -120,6 +122,17 @@ class SubscriptionsPageState extends State<SubscriptionsPage> {
                         : "total-subscriptions".tr();
               },
             ),
+          ),
+          StreamBuilder<List<Transaction>>(
+            stream: database.getAllSubscriptions().$1,
+            builder: (context, snapshot) {
+              if (snapshot.hasData && (snapshot.data ?? []).isNotEmpty) {
+                return SliverToBoxAdapter(
+                  child: SubscriptionGraphVisual(subscriptions: snapshot.data!),
+                );
+              }
+              return const SliverToBoxAdapter(child: SizedBox.shrink());
+            },
           ),
           StreamBuilder<List<Transaction>>(
             stream: database.getAllSubscriptions().$1,
@@ -488,6 +501,165 @@ class TotalUpcomingHeaderPeriodSwitcher extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class SubscriptionGraphVisual extends StatelessWidget {
+  const SubscriptionGraphVisual({
+    required this.subscriptions,
+    Key? key,
+  }) : super(key: key);
+
+  final List<Transaction> subscriptions;
+
+  @override
+  Widget build(BuildContext context) {
+    if (subscriptions.isEmpty) return const SizedBox.shrink();
+
+    AllWallets allWallets = Provider.of<AllWallets>(context);
+    DateTime now = DateTime.now();
+    List<DateTime> months = List.generate(
+      6,
+      (index) => DateTime(now.year, now.month + index, 1),
+    );
+
+    List<double> monthlyCosts = [];
+    double maxCost = 0;
+    for (DateTime month in months) {
+      double cost = 0;
+      for (Transaction sub in subscriptions) {
+        if (sub.endDate != null && sub.endDate!.isBefore(month)) continue;
+        double amt = sub.amount.abs() *
+            (amountRatioToPrimaryCurrencyGivenPk(allWallets, sub.walletFk) ?? 1);
+        if (sub.periodLength == 0) continue;
+        if (sub.reoccurrence == BudgetReoccurence.monthly) {
+          cost += amt / (sub.periodLength ?? 1);
+        } else if (sub.reoccurrence == BudgetReoccurence.yearly) {
+          cost += amt / (12 * (sub.periodLength ?? 1));
+        } else if (sub.reoccurrence == BudgetReoccurence.weekly) {
+          cost += amt * 4.33 / (sub.periodLength ?? 1);
+        } else if (sub.reoccurrence == BudgetReoccurence.daily) {
+          cost += amt * 30.4 / (sub.periodLength ?? 1);
+        } else {
+          cost += amt;
+        }
+      }
+      monthlyCosts.add(cost);
+      if (cost > maxCost) maxCost = cost;
+    }
+    if (maxCost <= 0) maxCost = 100;
+
+    Color primaryColor = Theme.of(context).colorScheme.primary;
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
+        bottom: 20,
+      ),
+      child: Container(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
+          color: dynamicPastel(
+            context,
+            Theme.of(context).colorScheme.secondaryContainer,
+            amount: appStateSettings["materialYou"] ? 0.25 : 0.5,
+          ),
+          borderRadius: BorderRadiusDirectional.circular(
+            getPlatform() == PlatformOS.isIOS ? 14 : 20,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextFont(
+                  text: "subscription-projection".tr().isNotEmpty
+                      ? "subscription-projection".tr()
+                      : "Projected Cost",
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+                TextFont(
+                  text: convertToMoney(allWallets, monthlyCosts.isNotEmpty ? monthlyCosts[0] : 0) + "/mo",
+                  fontSize: 14,
+                  textColor: primaryColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 140,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxCost * 1.25,
+                  minY: 0,
+                  alignment: BarChartAlignment.spaceAround,
+                  titlesData: FlTitlesData(
+                    show: true,
+                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 28,
+                        getTitlesWidget: (value, meta) {
+                          int idx = value.toInt();
+                          if (idx < 0 || idx >= months.length) return const SizedBox.shrink();
+                          String monthLabel = DateFormat('MMM').format(months[idx]);
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 8.0),
+                            child: TextFont(
+                              text: monthLabel,
+                              fontSize: 12,
+                              textColor: getColor(context, "black").withOpacity(0.6),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    horizontalInterval: maxCost / 3 > 0 ? maxCost / 3 : 1,
+                    getDrawingHorizontalLine: (value) => FlLine(
+                      color: getColor(context, "black").withOpacity(0.06),
+                      strokeWidth: 1,
+                      dashArray: [4, 4],
+                    ),
+                  ),
+                  borderData: FlBorderData(show: false),
+                  barGroups: [
+                    for (int i = 0; i < monthlyCosts.length; i++)
+                      BarChartGroupData(
+                        x: i,
+                        barRods: [
+                          BarChartRodData(
+                            toY: monthlyCosts[i],
+                            color: primaryColor,
+                            width: 18,
+                            borderRadius: BorderRadius.circular(6),
+                            backDrawRodData: BackgroundBarChartRodData(
+                              show: true,
+                              toY: maxCost * 1.25,
+                              color: primaryColor.withOpacity(0.08),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

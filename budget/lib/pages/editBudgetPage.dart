@@ -2,7 +2,9 @@ import 'package:budget/colors.dart';
 import 'package:budget/database/tables.dart';
 import 'package:budget/functions.dart';
 import 'package:budget/pages/addBudgetPage.dart';
+import 'package:budget/pages/editBudgetLimitsPage.dart';
 import 'package:budget/pages/editCategoriesPage.dart';
+import 'package:budget/widgets/tappable.dart';
 import 'package:budget/struct/databaseGlobal.dart';
 import 'package:budget/struct/settings.dart';
 import 'package:budget/struct/shareBudget.dart';
@@ -75,6 +77,7 @@ class _EditBudgetPageState extends State<EditBudgetPage> {
   int currentReorder = -1;
   String searchValue = "";
   bool isFocused = false;
+  List<String>? selectedWalletFksFilter;
 
   @override
   void initState() {
@@ -173,6 +176,51 @@ class _EditBudgetPageState extends State<EditBudgetPage> {
               ),
             ),
           ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 8.0),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    FilterChip(
+                      label: Text("all-accounts".tr().isNotEmpty
+                          ? "all-accounts".tr()
+                          : "All Accounts"),
+                      selected: selectedWalletFksFilter == null ||
+                          selectedWalletFksFilter!.isEmpty,
+                      onSelected: (selected) {
+                        setState(() {
+                          selectedWalletFksFilter = null;
+                        });
+                      },
+                    ),
+                    for (TransactionWallet wallet
+                        in Provider.of<AllWallets>(context).list)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: FilterChip(
+                          label: Text(wallet.name),
+                          selected: selectedWalletFksFilter != null &&
+                              selectedWalletFksFilter!
+                                  .contains(wallet.walletPk),
+                          onSelected: (selected) {
+                            setState(() {
+                              if (selected) {
+                                selectedWalletFksFilter = [wallet.walletPk];
+                              } else {
+                                selectedWalletFksFilter = null;
+                              }
+                            });
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           // SliverToBoxAdapter(
           //   child: AnimatedExpanded(
           //     expand: hideIfSearching(searchValue, isFocused, context) == false,
@@ -181,7 +229,9 @@ class _EditBudgetPageState extends State<EditBudgetPage> {
           // ),
           StreamBuilder<List<Budget>>(
             stream: database.watchAllBudgets(
-                searchFor: searchValue == "" ? null : searchValue),
+              searchFor: searchValue == "" ? null : searchValue,
+              walletFks: selectedWalletFksFilter,
+            ),
             builder: (context, snapshot) {
               if (snapshot.hasData && (snapshot.data ?? []).length <= 0) {
                 return SliverToBoxAdapter(
@@ -360,6 +410,98 @@ class _EditBudgetPageState extends State<EditBudgetPage> {
                                         }
                                       },
                                     ),
+                              if (budget.walletFks != null &&
+                                  budget.walletFks!.isNotEmpty)
+                                Padding(
+                                  padding:
+                                      const EdgeInsetsDirectional.only(top: 2),
+                                  child: TextFont(
+                                    text: budget.walletFks!.length == 1
+                                        ? (Provider.of<AllWallets>(context)
+                                                .indexedByPk[
+                                                    budget.walletFks!.first]
+                                                ?.name ??
+                                            "Account")
+                                        : "${budget.walletFks!.length} ${"accounts".tr().toLowerCase()}",
+                                    fontSize: 13,
+                                    textColor:
+                                        Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(top: 4),
+                                child: Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  children: [
+                                    Tappable(
+                                      onTap: () {
+                                        pushRoute(
+                                          context,
+                                          EditBudgetLimitsPage(budget: budget),
+                                        );
+                                      },
+                                      borderRadius: 100,
+                                      child: Container(
+                                        padding:
+                                            const EdgeInsetsDirectional.symmetric(
+                                                horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: dynamicPastel(
+                                            context,
+                                            Theme.of(context)
+                                                .colorScheme
+                                                .secondaryContainer,
+                                            amount:
+                                                appStateSettings["materialYou"]
+                                                    ? 0.3
+                                                    : 0.6,
+                                          ),
+                                          borderRadius:
+                                              BorderRadiusDirectional.circular(
+                                                  100),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              appStateSettings["outlinedIcons"]
+                                                  ? Icons.tune_outlined
+                                                  : Icons.tune_rounded,
+                                              size: 13,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            TextFont(
+                                              text: budget
+                                                      .isAbsoluteSpendingLimit
+                                                  ? "amount-limit"
+                                                          .tr()
+                                                          .isNotEmpty
+                                                      ? "amount-limit".tr()
+                                                      : "Amount limit"
+                                                  : "percent-limit"
+                                                          .tr()
+                                                          .isNotEmpty
+                                                      ? "percent-limit".tr()
+                                                      : "Percent limit",
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              textColor: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                               // List transaction category names on edit budgets page
                               // Wrap(
                               //   spacing: 0,

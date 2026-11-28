@@ -75,6 +75,7 @@ class PageFramework extends StatefulWidget {
     this.backButtonOpacity,
     this.forceBackgroundColors = false,
     this.scrollbar = true,
+    this.pageInfo,
   }) : super(key: key);
 
   final String title;
@@ -129,6 +130,7 @@ class PageFramework extends StatefulWidget {
   final double? backButtonOpacity;
   final bool forceBackgroundColors;
   final bool scrollbar;
+  final Widget? pageInfo;
 
   @override
   State<PageFramework> createState() => PageFrameworkState();
@@ -513,6 +515,14 @@ class PageFrameworkState extends State<PageFramework>
                                               .addExtraPaddingAfterCenteredSubtitle ??
                                           0),
                                   child: Center(child: widget.subtitle),
+                                ),
+                              ),
+                            if (widget.pageInfo != null)
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: EdgeInsetsDirectional.symmetric(
+                                      horizontal: horizontalPadding),
+                                  child: widget.pageInfo!,
                                 ),
                               ),
                             ...allSliversContent
@@ -973,6 +983,8 @@ class PageFrameworkSliverAppBar extends StatelessWidget {
                         textAlign: centeredTitleWithDefault
                             ? TextAlign.center
                             : TextAlign.start,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
               ),
@@ -1349,5 +1361,137 @@ double getExpandedHeaderHeight(
     double expandedHeaderHeight = minHeaderHeight +
         heightPercentage * (maxHeaderHeight - minHeaderHeight);
     return expandedHeaderHeight;
+  }
+}
+
+class PageInfo extends StatelessWidget {
+  const PageInfo({
+    Key? key,
+    this.icon,
+    this.iconData,
+    this.title,
+    this.description,
+    this.child,
+    this.trailing,
+    this.backgroundColor,
+    this.padding,
+    this.margin = const EdgeInsetsDirectional.only(bottom: 15, start: 20, end: 20),
+    this.borderRadius,
+    this.onTap,
+  }) : super(key: key);
+
+  final Widget? icon;
+  final IconData? iconData;
+  final dynamic title; // String or Widget
+  final dynamic description; // String or Widget
+  final Widget? child;
+  final Widget? trailing;
+  final Color? backgroundColor;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BorderRadiusGeometry? borderRadius;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget? iconWidget;
+    if (icon != null) {
+      iconWidget = icon;
+    } else if (iconData != null) {
+      iconWidget = Icon(
+        iconData,
+        size: 26,
+        color: Theme.of(context).colorScheme.primary,
+      );
+    }
+
+    Widget? titleWidget;
+    if (title is Widget) {
+      titleWidget = title;
+    } else if (title is String && (title as String).isNotEmpty) {
+      titleWidget = TextFont(
+        text: title as String,
+        fontSize: 16.5,
+        fontWeight: FontWeight.bold,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    Widget? descWidget;
+    if (description is Widget) {
+      descWidget = description;
+    } else if (description is String && (description as String).isNotEmpty) {
+      descWidget = TextFont(
+        text: description as String,
+        fontSize: 14,
+        maxLines: 6,
+        overflow: TextOverflow.ellipsis,
+        textColor: getColor(context, "black").withOpacity(0.65),
+      );
+    }
+
+    Widget content = Container(
+      margin: margin,
+      padding: padding ?? const EdgeInsetsDirectional.all(16),
+      decoration: BoxDecoration(
+        color: backgroundColor ??
+            dynamicPastel(
+              context,
+              Theme.of(context).colorScheme.secondaryContainer,
+              amount: appStateSettings["materialYou"] ? 0.25 : 0.5,
+            ),
+        borderRadius: borderRadius ??
+            BorderRadiusDirectional.circular(
+                getPlatform() == PlatformOS.isIOS ? 12 : 18),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (iconWidget != null) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 14),
+              child: iconWidget,
+            ),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (titleWidget != null) titleWidget,
+                if (titleWidget != null && descWidget != null)
+                  const SizedBox(height: 4),
+                if (descWidget != null) descWidget,
+                if (child != null) ...[
+                  if (titleWidget != null || descWidget != null)
+                    const SizedBox(height: 8),
+                  child!,
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: 10),
+            trailing!,
+          ],
+        ],
+      ),
+    );
+
+    if (onTap != null) {
+      return Tappable(
+        onTap: onTap,
+        borderRadius: (borderRadius is BorderRadius)
+            ? (borderRadius as BorderRadius)
+                .resolve(Directionality.of(context))
+                .topLeft
+                .x
+            : 16,
+        child: content,
+      );
+    }
+
+    return content;
   }
 }

@@ -233,10 +233,12 @@ class ObjectivePercentTag extends StatelessWidget {
       {required this.transaction,
       required this.objective,
       required this.showObjectivePercentageCheck,
+      this.isPill = true,
       super.key});
   final Transaction transaction;
   final Objective objective;
   final bool showObjectivePercentageCheck;
+  final bool isPill;
   @override
   Widget build(BuildContext context) {
     if (getIsDifferenceOnlyLoan(objective)) {
@@ -244,6 +246,7 @@ class ObjectivePercentTag extends StatelessWidget {
         color: HexColor(objective.colour,
             defaultColor: Theme.of(context).colorScheme.primary),
         name: objective.name,
+        isPill: isPill,
       );
     }
     return WatchTotalAndAmountOfObjective(
@@ -258,6 +261,7 @@ class ObjectivePercentTag extends StatelessWidget {
               convertToPercent(percentageTowardsGoal * 100,
                   numberDecimals: 0, useLessThanZero: true),
           progress: percentageTowardsGoal,
+          isPill: isPill,
           leading: (showObjectivePercentageCheck && isComplete)
               ? Padding(
                   padding: const EdgeInsetsDirectional.only(end: 3),
@@ -283,23 +287,34 @@ class TransactionTag extends StatelessWidget {
   final EdgeInsetsDirectional padding;
   final Widget? leading;
   final double? progress;
+  final bool isPill;
 
   TransactionTag({
     required this.color,
     required this.name,
     this.margin = const EdgeInsetsDirectional.only(start: 3),
     this.padding =
-        const EdgeInsetsDirectional.symmetric(horizontal: 4.5, vertical: 1.05),
+        const EdgeInsetsDirectional.symmetric(horizontal: 5.5, vertical: 1.5),
     this.leading,
     this.progress,
+    this.isPill = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    BorderRadiusDirectional effectiveRadius =
+        BorderRadiusDirectional.circular(isPill || progress != null ? 100 : 6);
+
     Widget tagWidget = Container(
       decoration: BoxDecoration(
         color: color.withOpacity(progress != null ? 0.15 : 0.25),
-        borderRadius: BorderRadiusDirectional.circular(6),
+        borderRadius: effectiveRadius,
+        border: isPill
+            ? Border.all(
+                color: color.withOpacity(0.25),
+                width: 0.8,
+              )
+            : null,
       ),
       padding: padding,
       child: Row(
@@ -335,7 +350,7 @@ class TransactionTag extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsetsDirectional.only(start: 3),
             child: ClipRRect(
-              borderRadius: BorderRadiusDirectional.circular(6),
+              borderRadius: effectiveRadius,
               child: Stack(
                 children: [
                   tagWidget,
@@ -352,7 +367,7 @@ class TransactionTag extends StatelessWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               color: color.withOpacity(0.2),
-                              borderRadius: BorderRadiusDirectional.circular(6),
+                              borderRadius: effectiveRadius,
                             ),
                           ),
                         ),

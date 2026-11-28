@@ -97,6 +97,7 @@ class _BudgetPageContent extends StatefulWidget {
 }
 
 class _BudgetPageContentState extends State<_BudgetPageContent> {
+  SearchFilters searchFilters = SearchFilters();
   String? selectedMember = null;
   bool showAllSubcategories = appStateSettings["showAllSubcategories"] == true;
   TransactionCategory? selectedCategory =
@@ -328,6 +329,29 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: "sort".tr(),
+            onPressed: () {
+              openSortPopup(
+                context,
+                searchFilters: searchFilters,
+                onSelected: (sort) {
+                  setState(() {
+                    searchFilters.sort = sort;
+                  });
+                },
+              );
+            },
+            icon: Icon(
+              appStateSettings["outlinedIcons"]
+                  ? Icons.sort_outlined
+                  : Icons.sort_rounded,
+              color: searchFilters.sort != null &&
+                      searchFilters.sort != TransactionSort.newestFirst
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
+            ),
+          ),
           CustomPopupMenuButton(
             showButtons: enableDoubleColumn(context),
             keepOutFirst: true,
@@ -364,23 +388,23 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                     );
                   },
                 ),
-              // DropdownItemMenu(
-              //   id: "spending-goals",
-              //   label: widget.budget.income == true
-              //    ? "saving-goals".tr()
-              //    : "spending-goals".tr(),
-              //   icon: appStateSettings["outlinedIcons"]
-              //       ? Icons.fact_check_outlined
-              //       : Icons.fact_check_rounded,
-              //   action: () {
-              //     pushRoute(
-              //       context,
-              //       EditBudgetLimitsPage(
-              //         budget: widget.budget,
-              //       ),
-              //     );
-              //   },
-              // ),
+              DropdownItemMenu(
+                id: "spending-goals",
+                label: widget.budget.income == true
+                    ? "saving-goals".tr()
+                    : "spending-goals".tr(),
+                icon: appStateSettings["outlinedIcons"]
+                    ? Icons.fact_check_outlined
+                    : Icons.fact_check_rounded,
+                action: () {
+                  pushRoute(
+                    context,
+                    EditBudgetLimitsPage(
+                      budget: widget.budget,
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ],
@@ -889,6 +913,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
                     : null,
             walletFks: widget.budget.walletFks ?? [],
             budget: widget.budget,
+            searchFilters: searchFilters,
             dateDividerColor: pageBackgroundColor,
             transactionBackgroundColor: pageBackgroundColor,
             categoryTintColor: Theme.of(context).colorScheme.primary,

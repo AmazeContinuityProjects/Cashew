@@ -1999,6 +1999,7 @@ class FinanceDatabase extends _$FinanceDatabase {
     int? offset,
     bool hideArchived = false,
     bool archivedLast = false,
+    List<String>? walletFks,
   }) {
     return (select(budgets)
           ..where((b) =>
@@ -2015,7 +2016,16 @@ class FinanceDatabase extends _$FinanceDatabase {
             (b) => OrderingTerm.asc(b.order)
           ])
           ..limit(limit ?? DEFAULT_LIMIT, offset: offset ?? DEFAULT_OFFSET))
-        .watch();
+        .watch()
+        .map((budgetList) {
+          if (walletFks == null || walletFks.isEmpty) return budgetList;
+          return budgetList.where((b) {
+            if (b.walletFks == null || b.walletFks!.isEmpty) {
+              return b.walletFk == "0" || walletFks.contains(b.walletFk);
+            }
+            return b.walletFks!.any((w) => walletFks.contains(w));
+          }).toList();
+        });
   }
 
   List<TransactionAssociatedTitleWithCategory>
