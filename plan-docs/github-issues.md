@@ -2,16 +2,16 @@
 
 **Repository:** `AmazeContinuityProjects/Cashew`  
 **GitHub Project:** [Cashew Clean-Room Roadmap](https://github.com/orgs/AmazeContinuityProjects/projects/3)  
-**Total Issues:** 175 (**Open:** 99, **Closed:** 76)
+**Total Issues:** 175 (**Open:** 94, **Closed:** 81)
 
 ## Milestones (Phases 0–4)
 
 | Milestone | Open | Closed | Total | URL |
 |---|---:|---:|---:|---|
 | Phase 0: Unblock Build & Critical Correctness | 1 | 10 | 11 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/1](https://github.com/AmazeContinuityProjects/Cashew/milestone/1) |
-| Phase 1: Quick Wins & Desktop Ergonomics | 34 | 39 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
-| Phase 2: Medium Features & Schema Migrations | 26 | 24 | 50 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/3](https://github.com/AmazeContinuityProjects/Cashew/milestone/3) |
-| Phase 3: Large Features, Performance & Architecture | 32 | 1 | 33 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/4](https://github.com/AmazeContinuityProjects/Cashew/milestone/4) |
+| Phase 1: Quick Wins & Desktop Ergonomics | 33 | 40 | 73 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/2](https://github.com/AmazeContinuityProjects/Cashew/milestone/2) |
+| Phase 2: Medium Features & Schema Migrations | 24 | 26 | 50 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/3](https://github.com/AmazeContinuityProjects/Cashew/milestone/3) |
+| Phase 3: Large Features, Performance & Architecture | 30 | 3 | 33 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/4](https://github.com/AmazeContinuityProjects/Cashew/milestone/4) |
 | Phase 4: Platform-Scoped & Blocked Items | 6 | 2 | 8 | [https://github.com/AmazeContinuityProjects/Cashew/milestone/5](https://github.com/AmazeContinuityProjects/Cashew/milestone/5) |
 
 ## All Issues
@@ -51,7 +51,7 @@
 | #31 | CLOSED | Phase 1 | [Tier 3 / Windows] Hide or disable unsupported notification permission prompts on desktop | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/31](https://github.com/AmazeContinuityProjects/Cashew/issues/31) |
 | #32 | CLOSED | Phase 1 | [Windows] Update Windows runner window title to Cashew and verify Runner.rc metadata | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/32](https://github.com/AmazeContinuityProjects/Cashew/issues/32) |
 | #33 | CLOSED | Phase 1 | [Windows] Enforce minimum window size via WM_GETMINMAXINFO in Windows runner | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/33](https://github.com/AmazeContinuityProjects/Cashew/issues/33) |
-| #34 | OPEN | Phase 2 | [Windows] Support single-instance WM_COPYDATA / protocol forwarding for app_links | `phase-2`, `windows`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/34](https://github.com/AmazeContinuityProjects/Cashew/issues/34) |
+| #34 | CLOSED | Phase 2 | [Windows] Support single-instance WM_COPYDATA / protocol forwarding for app_links | `phase-2`, `windows`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/34](https://github.com/AmazeContinuityProjects/Cashew/issues/34) |
 | #35 | CLOSED | Phase 1 | [Windows] Handle WM_SETTINGCHANGE (ImmersiveColorSet) for dynamic dark titlebar | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/35](https://github.com/AmazeContinuityProjects/Cashew/issues/35) |
 | #36 | CLOSED | Phase 1 | [Tier 3 / Windows] Wire CallbackShortcuts for navigation, numpad input, and delete | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/36](https://github.com/AmazeContinuityProjects/Cashew/issues/36) |
 | #37 | CLOSED | Phase 1 | [Tier 3 / Windows] Add right-click (onSecondaryTapUp) context menu support alongside long-press | `phase-1`, `windows`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/37](https://github.com/AmazeContinuityProjects/Cashew/issues/37) |
@@ -105,11 +105,11 @@
 | #85 | CLOSED | Phase 2 | [v6.0.0] Budget spending limit total type & sorting transactions | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/85](https://github.com/AmazeContinuityProjects/Cashew/issues/85) |
 | #86 | CLOSED | Phase 2 | [v6.0.0] Custom exchange rate on transfer | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/86](https://github.com/AmazeContinuityProjects/Cashew/issues/86) |
 | #87 | CLOSED | Phase 2 | [v6.0.0] Transactions monthly list custom total header | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/87](https://github.com/AmazeContinuityProjects/Cashew/issues/87) |
-| #88 | OPEN | Phase 3 | [v6.0.0] Add dedicated Calendar page (daily/monthly totals, filters, search, quick-add, net/day toggle) | `v5.3.5`, `v6.0.0`, `v6.7.2`, `phase-3`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/88](https://github.com/AmazeContinuityProjects/Cashew/issues/88) |
-| #89 | OPEN | Phase 2 | [v6.0.0] Custom filters for monthly total banners | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/89](https://github.com/AmazeContinuityProjects/Cashew/issues/89) |
+| #88 | CLOSED | Phase 3 | [v6.0.0] Add dedicated Calendar page (daily/monthly totals, filters, search, quick-add, net/day toggle) | `v5.3.5`, `v6.0.0`, `v6.7.2`, `phase-3`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/88](https://github.com/AmazeContinuityProjects/Cashew/issues/88) |
+| #89 | CLOSED | Phase 2 | [v6.0.0] Custom filters for monthly total banners | `v6.0.0`, `phase-2`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/89](https://github.com/AmazeContinuityProjects/Cashew/issues/89) |
 | #90 | CLOSED | Phase 1 | [v6.0.0] Long-pressing heatmap opens All Spending page | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/90](https://github.com/AmazeContinuityProjects/Cashew/issues/90) |
-| #91 | OPEN | Phase 1 | [v6.0.0] Primary account behavior setting | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/91](https://github.com/AmazeContinuityProjects/Cashew/issues/91) |
-| #92 | OPEN | Phase 3 | [v6.0.0] CSV import upgrades: discard warning, preview column selection, Google Drive import, semicolon auto-detect | `v6.0.0`, `phase-3`, `sync`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/92](https://github.com/AmazeContinuityProjects/Cashew/issues/92) |
+| #91 | CLOSED | Phase 1 | [v6.0.0] Primary account behavior setting | `v6.0.0`, `phase-1`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/91](https://github.com/AmazeContinuityProjects/Cashew/issues/91) |
+| #92 | CLOSED | Phase 3 | [v6.0.0] CSV import upgrades: discard warning, preview column selection, Google Drive import, semicolon auto-detect | `v6.0.0`, `phase-3`, `sync`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/92](https://github.com/AmazeContinuityProjects/Cashew/issues/92) |
 | #93 | OPEN | Phase 4 | [v6.0.0] New Budget/Accounts/Income-Expense/Net Worth Android widgets with Material theme | `v6.0.0`, `v6.5.0`, `v6.7.0`, `v6.7.2`, `phase-4`, `android-only`, `ui-ux`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/93](https://github.com/AmazeContinuityProjects/Cashew/issues/93) |
 | #94 | OPEN | Phase 4 | [v6.0.0] Experimental features section & App Automation (Cashew Intelligence) | `v6.0.0`, `v6.5.0`, `v6.7.2`, `phase-4`, `blocked-external`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/94](https://github.com/AmazeContinuityProjects/Cashew/issues/94) |
 | #95 | OPEN | Phase 4 | [v6.5.0] Force update all home screen widgets on general settings changes | `v6.5.0`, `phase-4`, `android-only`, `status:partial`, `clean-room` | [https://github.com/AmazeContinuityProjects/Cashew/issues/95](https://github.com/AmazeContinuityProjects/Cashew/issues/95) |
